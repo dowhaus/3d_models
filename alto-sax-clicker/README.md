@@ -1,5 +1,7 @@
 # Alto Saxophone Fidget Clicker
 
+![Alto Saxophone Fidget Clicker](./renders/preview_iso.png)
+
 AI-generated alto saxophone fidget clicker for **7 Cherry MX-style switches** (6 front pearl keys + 1 back thumb octave key).
 
 ## Files

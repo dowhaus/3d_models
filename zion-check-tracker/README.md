@@ -1,5 +1,7 @@
 # Zion Check Tracker (v5 — PETG & PLA)
 
+![Zion Check Tracker](./renders/preview.png)
+
 Seven-round Zion Check tabletop tracker designed for Bambu Lab P2S (`0.4 mm` nozzle, Textured PEI plate) using stock Bambu Studio profiles.
 
 ## Deliverables
