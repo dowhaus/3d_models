@@ -30,26 +30,26 @@ pin_hole_depth  = 5.5;    // Per half
 
 // ---------- Saxophone Body Dimensions (mm) ----------
 // Assembled coordinates: X = left/right (split at X=0), Y = front(+)/back(-), Z = up(+)
-body_h          = 132;
-tube_r_bot      = 15.0;
-tube_r_top      = 11.5;
+body_h          = 118;
+tube_r_bot      = 14.0;
+tube_r_top      = 11.0;
 
 // Front key plate plane & back octave key plate plane
-front_plate_y   = 13.8;
-back_plate_y    = -12.6;
+front_plate_y   = 13.2;
+back_plate_y    = -12.2;
 
-// 6 front keys (upper stack: B, A, G; lower stack: F, E, D)
-key_z           = [108, 89, 70, 48, 29, 10];
+// 6 front keys (upper stack: B, A, G; lower stack: F, E, D) - 17.0mm spacing
+key_z           = [95, 78, 61, 42, 25, 8];
 // 1 back thumb octave key (above upper stack)
-octave_z        = 123;
+octave_z        = 110;
 
 // Bow & Bell geometry
-bow_r_curve     = 28.0;   // Radius of U-bend centerline
+bow_r_curve     = 22.0;   // Radius of U-bend centerline
 bell_tilt_deg   = 10.0;   // Forward tilt of bell
-bell_h          = 66.0;   // Height of bell above Z=0
+bell_h          = 52.0;   // Height of bell above Z=0
 
 // Keycap dimensions
-pearl_d         = 16.6;   // Fits cleanly on 19mm spacing
+pearl_d         = 15.0;   // Fits cleanly on 17.0mm spacing
 pearl_h         = 5.2;
 
 // ---------- Helper Modules ----------
@@ -128,23 +128,23 @@ module sax_outer_solid() {
     // 6. Curved alto sax S-neck + mouthpiece
     neck_pts = [
         [0,  0.0, body_h + 2],
-        [0,  2.5, body_h + 13],
-        [0,  9.0, body_h + 22],
-        [0, 19.0, body_h + 27],
-        [0, 30.0, body_h + 27],
-        [0, 38.0, body_h + 24]
+        [0,  2.5, body_h + 11],
+        [0,  8.5, body_h + 19],
+        [0, 17.5, body_h + 23],
+        [0, 27.0, body_h + 23],
+        [0, 34.0, body_h + 20]
     ];
-    neck_r = [10.6, 9.6, 8.5, 7.6, 7.0, 6.8];
+    neck_r = [10.4, 9.4, 8.3, 7.5, 6.9, 6.6];
     swept_tube(neck_pts, neck_r);
 
     // Cork collar & tapered mouthpiece
     mouth_pts = [
-        [0, 38.0, body_h + 24],
-        [0, 46.0, body_h + 21],
-        [0, 56.0, body_h + 17],
-        [0, 63.0, body_h + 14.5]
+        [0, 34.0, body_h + 20],
+        [0, 41.0, body_h + 17.5],
+        [0, 50.0, body_h + 14.0],
+        [0, 56.0, body_h + 11.5]
     ];
-    mouth_r = [7.6, 7.4, 5.2, 3.2];
+    mouth_r = [7.4, 7.2, 5.0, 3.2];
     swept_tube(mouth_pts, mouth_r);
 
     // 7. Bottom U-bow (180-degree curve from Y=0 to Y=2*bow_r_curve)
@@ -199,10 +199,10 @@ module sax_outer_solid() {
 
 // Alignment pin holes on the X=0 split plane
 pin_positions = [
-    [0,  0,   122],
-    [0,  0,    56],
-    [0,  28,  -22],
-    [0,  58,   18]
+    [0,  0,   110],
+    [0,  0,    50],
+    [0,  22,  -18],
+    [0,  46,   14]
 ];
 
 module sax_body_complete() {
