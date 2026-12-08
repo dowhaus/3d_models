@@ -1,0 +1,49 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      paths_released: ${{ steps.release.outputs.paths_released }}
+      releases_created: ${{ steps.release.outputs.releases_created }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Upload 3MF assets to created releases
+        if: ${{ steps.release.outputs.releases_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PATHS_RELEASED: ${{ steps.release.outputs.paths_released }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess
+
+          paths = json.loads(os.environ.get("PATHS_RELEASED", "[]"))
+          raw_outputs = os.environ
+          for pkg in paths:
+              # release-please sets <path>--tag_name in step outputs, or query latest tag for pkg
+              tag = subprocess.check_output(
+                  ["gh", "release", "list", "--limit", "20", "--json", "tagName", "-q",
+                   f'[.[] | select(.tagName | startswith("{pkg}-v"))][0].tagName'],
+                  text=True,
+              ).strip()
+              if not tag:
+                  continue
+              files = sorted(glob.glob(f"{pkg}/*.3mf"))
+              if files:
+                  subprocess.check_call(["gh", "release", "upload", tag, "--clobber", *files])
+          PY
