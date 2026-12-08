@@ -36,6 +36,7 @@ OUT_TEST = os.path.join(ROOT, "Zion_Check_Tracker_Test_PETG.3mf")
 
 # Template for Bambu Studio machine/3MF boilerplate (uses existing archive or root file)
 TEMPLATE_CANDIDATES = [
+    os.path.join(ROOT, "Zion_Check_Tracker_PETG.3mf"),
     os.path.join(ROOT, "Zion_Check_Tracker_NotebookPen_v12_PETG_flatback.3mf"),
     os.path.join(ROOT, "archive", "Zion_Check_Tracker_NotebookPen_v12_PETG_flatback.3mf"),
 ]
@@ -63,7 +64,7 @@ MATERIALS = [
     },
 ]
 
-# Bambu Studio lays out 6 plates in a row-major 3x2 grid (step = 256 * 1.2 = 307.2 mm)
+# Bambu Studio lays out plates in a row-major 3-column grid (step = 256 * 1.2 = 307.2 mm)
 PLATE_ORIGINS = {
     1: (0.0, 0.0),
     2: (307.2, 0.0),
@@ -71,6 +72,8 @@ PLATE_ORIGINS = {
     4: (0.0, -307.2),
     5: (307.2, -307.2),
     6: (614.4, -307.2),
+    7: (0.0, -614.4),
+    8: (307.2, -614.4),
 }
 
 # Constants mirrored from zion_check_tracker_v5.scad for automated geometry checks
@@ -78,6 +81,12 @@ PLATE_LEN = 118.6
 PLATE_W = 25.4
 PLATE_T = 1.20
 TEST_PLATE_LEN = 62.6
+
+TRAVEL_SCALE = 0.70
+TRAVEL_BARREL_LEN = 124.0 * TRAVEL_SCALE
+TRAVEL_SIDE_OUT = 2 * (34.0 * TRAVEL_SCALE) * 0.4338837391175581  # 2 * R_OUT * sin(180/7)
+TRAVEL_PLATE_W = (TRAVEL_SIDE_OUT - 3.0) - 0.6
+TRAVEL_PLATE_LEN = (TRAVEL_BARREL_LEN - 2 * 1.8 - 1.20) - 0.6
 
 
 def fmt(v):
@@ -627,6 +636,22 @@ def main():
         faceplate_letters.append(export_stl(
             "faceplate_letters_%d.stl" % i, "faceplate_letters", {"FACE_INDEX": i}))
 
+    # Travel-size (70%) STLs
+    travel_barrel_core = export_stl("travel_barrel_core.stl", "barrel_core", {"SCALE": TRAVEL_SCALE})
+    travel_base_minimal = export_stl("travel_base_minimal.stl", "base_minimal", {"SCALE": TRAVEL_SCALE})
+    travel_axle_plug = export_stl("travel_axle_plug.stl", "axle_plug", {"SCALE": TRAVEL_SCALE})
+    travel_bearing_cap = export_stl("travel_bearing_cap.stl", "bearing_cap", {"SCALE": TRAVEL_SCALE})
+
+    travel_faceplate_bodies = []
+    travel_faceplate_letters = []
+    for i in range(7):
+        travel_faceplate_bodies.append(export_stl(
+            "travel_faceplate_body_%d.stl" % i, "faceplate_body",
+            {"FACE_INDEX": i, "SCALE": TRAVEL_SCALE}))
+        travel_faceplate_letters.append(export_stl(
+            "travel_faceplate_letters_%d.stl" % i, "faceplate_letters",
+            {"FACE_INDEX": i, "SCALE": TRAVEL_SCALE}))
+
     test_core = export_stl("test_core.stl", "test_core")
     test_plate_body = export_stl("test_plate_body.stl", "test_plate_body")
     test_plate_letters = export_stl("test_plate_letters.stl", "test_plate_letters")
@@ -634,6 +659,8 @@ def main():
     print("=== Checking inlay areas & assembly clearances ===")
     verify_inlay_areas(faceplate_bodies, faceplate_letters,
                        PLATE_LEN * PLATE_W, PLATE_T, "faceplate")
+    verify_inlay_areas(travel_faceplate_bodies, travel_faceplate_letters,
+                       TRAVEL_PLATE_LEN * TRAVEL_PLATE_W, PLATE_T, "travel_faceplate")
     verify_inlay_areas([test_plate_body], [test_plate_letters],
                        TEST_PLATE_LEN * PLATE_W, PLATE_T, "test_plate")
 
@@ -641,7 +668,16 @@ def main():
     verify_base_clearances(base_cards_only, "base_cards_only", check_cards=True)
     verify_base_clearances(base_minimal, "base_minimal", dz=-14.0)
 
-    # Build Main 6-Plate 3MFs and Compact Fit Test 3MFs for both PETG and PLA
+    # Travel minimal base clearance check
+    t_verts = travel_base_minimal["verts"]
+    t_sup_neg = max(v[0] for v in t_verts if v[0] < 0 and 28.0 <= v[2] <= 42.0 and abs(v[1]) <= 20)
+    t_sup_pos = min(v[0] for v in t_verts if v[0] > 0 and 28.0 <= v[2] <= 42.0 and abs(v[1]) <= 20)
+    assert t_sup_neg <= -(TRAVEL_BARREL_LEN / 2 + 1.0) + 1e-4, t_sup_neg
+    assert t_sup_pos >= (TRAVEL_BARREL_LEN / 2 + 1.0) - 1e-4, t_sup_pos
+    print("Clearances OK (travel_base_minimal): support X gap=[%.2f, %.2f] (%.1f mm)"
+          % (t_sup_neg, t_sup_pos, t_sup_pos - t_sup_neg))
+
+    # Build Main 8-Plate 3MFs (full size + travel size) and Compact Fit Test 3MFs
     plate3_objs = []
     for i in range(7):
         plate3_objs.append({
@@ -655,17 +691,60 @@ def main():
             ],
         })
 
+    plate7_objs = []
+    for i in range(7):
+        plate7_objs.append({
+            "name": "travel_faceplate_%d" % i,
+            "extruder": 3,
+            "pos": (128.0, 32.0 + 28.0 * i, 0.0),
+            "wall_generator": "arachne",
+            "parts": [
+                {"name": "travel_faceplate_%d_body" % i, "extruder": 3, "mesh": travel_faceplate_bodies[i]},
+                {"name": "travel_faceplate_%d_letters" % i, "extruder": 1, "mesh": travel_faceplate_letters[i]},
+            ],
+        })
+
     main_plates = [
         {
             "id": 1,
-            "name": "Plate 1 - Barrel Core (standing)",
-            "objects": [{
-                "name": "barrel_core",
-                "extruder": 3,
-                "pos": (128.0, 128.0, 0.0),
-                "wall_generator": "arachne",
-                "parts": [{"name": "barrel_core", "extruder": 3, "mesh": barrel_core}],
-            }],
+            "name": "Plate 1 - Barrel Core Axles and Bearing Caps",
+            "objects": [
+                {
+                    "name": "barrel_core",
+                    "extruder": 3,
+                    "pos": (100.0, 128.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "barrel_core", "extruder": 3, "mesh": barrel_core}],
+                },
+                {
+                    "name": "axle_plug_0",
+                    "extruder": 3,
+                    "pos": (170.0, 95.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "axle_plug_0", "extruder": 3, "mesh": axle_plug}],
+                },
+                {
+                    "name": "axle_plug_1",
+                    "extruder": 3,
+                    "pos": (198.0, 95.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "axle_plug_1", "extruder": 3, "mesh": axle_plug}],
+                },
+                {
+                    "name": "bearing_cap_0",
+                    "extruder": 3,
+                    "pos": (170.0, 155.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "bearing_cap_0", "extruder": 3, "mesh": bearing_cap}],
+                },
+                {
+                    "name": "bearing_cap_1",
+                    "extruder": 3,
+                    "pos": (202.0, 155.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "bearing_cap_1", "extruder": 3, "mesh": bearing_cap}],
+                },
+            ],
         },
         {
             "id": 2,
@@ -685,41 +764,7 @@ def main():
         },
         {
             "id": 4,
-            "name": "Plate 4 - Axles and Bearing Caps",
-            "objects": [
-                {
-                    "name": "axle_plug_0",
-                    "extruder": 3,
-                    "pos": (100.0, 100.0, 0.0),
-                    "wall_generator": "arachne",
-                    "parts": [{"name": "axle_plug_0", "extruder": 3, "mesh": axle_plug}],
-                },
-                {
-                    "name": "axle_plug_1",
-                    "extruder": 3,
-                    "pos": (156.0, 100.0, 0.0),
-                    "wall_generator": "arachne",
-                    "parts": [{"name": "axle_plug_1", "extruder": 3, "mesh": axle_plug}],
-                },
-                {
-                    "name": "bearing_cap_0",
-                    "extruder": 3,
-                    "pos": (100.0, 160.0, 0.0),
-                    "wall_generator": "arachne",
-                    "parts": [{"name": "bearing_cap_0", "extruder": 3, "mesh": bearing_cap}],
-                },
-                {
-                    "name": "bearing_cap_1",
-                    "extruder": 3,
-                    "pos": (156.0, 160.0, 0.0),
-                    "wall_generator": "arachne",
-                    "parts": [{"name": "bearing_cap_1", "extruder": 3, "mesh": bearing_cap}],
-                },
-            ],
-        },
-        {
-            "id": 5,
-            "name": "Plate 5 - Base Cards Only (no notebook or pen)",
+            "name": "Plate 4 - Base Cards Only (no notebook or pen)",
             "objects": [{
                 "name": "base_cards_only",
                 "extruder": 3,
@@ -729,14 +774,71 @@ def main():
             }],
         },
         {
-            "id": 6,
-            "name": "Plate 6 - Base Minimal (stands only, no storage)",
+            "id": 5,
+            "name": "Plate 5 - Base Minimal (stands only, no storage)",
             "objects": [{
                 "name": "base_minimal",
                 "extruder": 3,
                 "pos": (128.0, 128.0, 0.0),
                 "wall_generator": "arachne",
                 "parts": [{"name": "base_minimal", "extruder": 3, "mesh": base_minimal}],
+            }],
+        },
+        {
+            "id": 6,
+            "name": "Plate 6 - Travel Barrel Core Axles and Bearing Caps",
+            "objects": [
+                {
+                    "name": "travel_barrel_core",
+                    "extruder": 3,
+                    "pos": (100.0, 128.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "travel_barrel_core", "extruder": 3, "mesh": travel_barrel_core}],
+                },
+                {
+                    "name": "travel_axle_plug_0",
+                    "extruder": 3,
+                    "pos": (162.0, 100.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "travel_axle_plug_0", "extruder": 3, "mesh": travel_axle_plug}],
+                },
+                {
+                    "name": "travel_axle_plug_1",
+                    "extruder": 3,
+                    "pos": (186.0, 100.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "travel_axle_plug_1", "extruder": 3, "mesh": travel_axle_plug}],
+                },
+                {
+                    "name": "travel_bearing_cap_0",
+                    "extruder": 3,
+                    "pos": (162.0, 152.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "travel_bearing_cap_0", "extruder": 3, "mesh": travel_bearing_cap}],
+                },
+                {
+                    "name": "travel_bearing_cap_1",
+                    "extruder": 3,
+                    "pos": (190.0, 152.0, 0.0),
+                    "wall_generator": "arachne",
+                    "parts": [{"name": "travel_bearing_cap_1", "extruder": 3, "mesh": travel_bearing_cap}],
+                },
+            ],
+        },
+        {
+            "id": 7,
+            "name": "Plate 7 - Travel Thin Faceplates (two color)",
+            "objects": plate7_objs,
+        },
+        {
+            "id": 8,
+            "name": "Plate 8 - Travel Base Minimal (stands only)",
+            "objects": [{
+                "name": "travel_base_minimal",
+                "extruder": 3,
+                "pos": (128.0, 128.0, 0.0),
+                "wall_generator": "arachne",
+                "parts": [{"name": "travel_base_minimal", "extruder": 3, "mesh": travel_base_minimal}],
             }],
         },
     ]

@@ -6,15 +6,17 @@ Seven-round Zion Check tabletop tracker designed for Bambu Lab P2S (`0.4 mm` noz
 
 ## Deliverables
 
-- **`Zion_Check_Tracker_PETG.3mf`** — 6-plate PETG project (`SHA-256: 39fa4dc97055fb4830e38150b165a43546a28f5009917f093d1821e1e02a58ad`)
-- **`Zion_Check_Tracker_PLA.3mf`** — 6-plate PLA project (`SHA-256: cef7160afdcc6c755fda8a450676b97438460c160f0b6375c13a8054056caf2a`)
-  - **Plate 1 — Barrel Core (standing):** Single-piece hollow heptagonal core (`124 mm` tall, `R_OUT = 34 mm`), printed vertically with zero supports, `45°` internal top cone, two enlarged `7`-flat axle sockets (`12 mm` deep, `AXLE_FLAT_R = 5.80 mm`, `+0.20 mm` radial clearance), and `7` recessed faceplate pockets (`119.2 × 26.0 × 1.20 mm` with `45°` upper overhang bevels).
+- **`Zion_Check_Tracker_PETG.3mf`** — 8-plate PETG project (`SHA-256: 2246a34ff3d436a2a72637d89ffe40c3a109f2259777140465340f4895a3599d`)
+- **`Zion_Check_Tracker_PLA.3mf`** — 8-plate PLA project (`SHA-256: 6cdb0044401eaefbe12090dcca57e84a5f371cbf41dfcce5edf0e4a4036545fd`)
+  - **Plate 1 — Barrel Core, Axles & Bearing Caps (Full Size):** Standing hollow heptagonal core (`124 mm` tall, `R_OUT = 34 mm`), `2 × axle_plug` (`27 mm` tall standing prisms, `0.6 mm` end chamfers), and `2 × bearing_cap` (`12.94 mm` half-moon U-channel bore, `12.27 mm` ceiling calibrated for the flat `54.0 mm` saddle).
   - **Plate 2 — Base Full (cards + notebook + pen):** Compact storage base (`2.0 mm` walls, flush pocket floors, flat back wall `Y = 37..56 mm`, `15 mm` pen bore, `38.5 × 68.0 × 65.2 mm` card pocket, `156 × 15 × 65.2 mm` notebook tray, `±63 mm` straight upright stands with flat `54.0 mm` axle saddles, slot-machine arrows `▷ ... ◁`).
   - **Plate 3 — Thin Faceplates (two color):** `7` flat `118.6 × 25.4 × 1.20 mm` (`6` layers) plates with inlaid red text (`AMS slot 1`) in blue plates (`AMS slot 3`), `6` AMS swaps total.
-  - **Plate 4 — Axles and Bearing Caps:** `2 × axle_plug` (`27 mm` tall standing prisms, `0.6 mm` end chamfers) + `2 × bearing_cap` (`12.94 mm` half-moon U-channel bore, `12.27 mm` ceiling calibrated for the flat `54.0 mm` saddle).
-  - **Plate 5 — Base Cards Only (no notebook/pen):** Keeps `deck_rim`, `big_card_pocket` (`38.5 × 68.0 × 65.2 mm`), flat-saddle stands, and timing arrows on a `200 × 96 mm` footprint (`~112 g`, `~3.3 hr`).
-  - **Plate 6 — Base Minimal (stands only, no storage):** Low-profile `159 × 84 mm` base plate, straight upright stands lowered by `14.0 mm` (`BARREL_Z = 45.8 mm`, `5.8 mm` lowest-corner clearance above the `6 mm` base plate, `79.83 mm` overall height while preserving the identical `16.0 mm` Plate 4 cap pocket), flat saddles, and timing arrows (`~58 g`, `~2.0–2.3 hr`).
-- **`Zion_Check_Tracker_Test_PETG.3mf`** (`SHA-256: 6ff48c2a8ef0956898d44c6546df99de5acdf66e47162545de998d7d60f0fe5b`) and **`Zion_Check_Tracker_Test_PLA.3mf`** (`SHA-256: 4f44555239246a07575227abfbea1c2a45021425659b0a1db656b1d4748e78cc`) — 1-plate `100%`-tolerance fit & legibility tests (`test_core`, `1` `test_faceplate`, `1 × axle_plug`, `1 × bearing_cap`).
+  - **Plate 4 — Base Cards Only (no notebook/pen):** Keeps `deck_rim`, `big_card_pocket` (`38.5 × 68.0 × 65.2 mm`), flat-saddle stands, and timing arrows on a `200 × 96 mm` footprint (`~112 g`, `~3.3 hr`).
+  - **Plate 5 — Base Minimal (stands only, no storage):** Low-profile `159 × 84 mm` base plate, straight upright stands lowered by `14.0 mm` (`BARREL_Z = 45.8 mm`, `5.8 mm` lowest-corner clearance above the `6 mm` base plate, `79.83 mm` overall height while preserving the identical `16.0 mm` Plate 1 cap pocket), flat saddles, and timing arrows (`~58 g`, `~2.0–2.3 hr`).
+  - **Plate 6 — Travel Barrel Core, Axles & Bearing Caps (`70%` scale):** `86.8 mm` tall barrel (`R_OUT = 23.8 mm`), `2 × travel_axle_plug` (`22 mm` tall, `AXLE_FLAT_R = 4.20 mm`, `+0.20 mm` socket clearance), and `2 × travel_bearing_cap` (`+0.03 mm` snug bore clearance preserved for friction & flat-saddle settling).
+  - **Plate 7 — Travel Thin Faceplates (two color, `70%` scale):** `7` flat `81.4 × 17.05 × 1.20 mm` (`6` layers) inlaid plates (`3.78 mm` / `5.25 mm` bold text for clean `0.4 mm` nozzle printing) with `0.30 mm` pocket clearance per side preserved.
+  - **Plate 8 — Travel Base Minimal (`70%` scale):** Compact `113.8 × 60.5 mm` travel base with upright stands, timing arrows, and `12.0 mm` cap pocket (`1.0 mm` barrel end clearance per side).
+- **`Zion_Check_Tracker_Test_PETG.3mf`** (`SHA-256: ea8f0d12e3f125a5320a9c2b78d21e241a74d92be65e06d076f31f8b54c19004`) and **`Zion_Check_Tracker_Test_PLA.3mf`** (`SHA-256: 2838dd1269677123cff6bc9451c9d2c2065383c7aaccacd08d1e523bfb3ed6b9`) — 1-plate `100%`-tolerance fit & legibility tests (`test_core`, `1` `test_faceplate`, `1 × axle_plug`, `1 × bearing_cap`).
 
 ## Switching Between PETG and PLA
 
@@ -27,7 +29,7 @@ Both `Zion_Check_Tracker_PETG.3mf` and `Zion_Check_Tracker_PLA.3mf` contain iden
 
 1. Glue the `2 × axle_plug` pieces into the top and bottom `7`-flat sockets of `barrel_core` (bottom out at `12 mm` depth, leaving `15 mm` protruding).
 2. Glue the `7` thin faceplates into the `7` recessed pockets on `barrel_core` (`faceplate_0` = `10 Cards / Start | 2 Books` through `faceplate_6` = `12 Cards / No Discard | 3 Runs`).
-3. Pick whichever base you want (Plate 2 Full, Plate 5 Cards Only, or Plate 6 Minimal), drop the barrel into the cradles, and slide the `2 × bearing_cap` pieces straight down into the upright slots (do not glue the axles).
+3. Pick whichever base you want (Plate 2 Full, Plate 4 Cards Only, or Plate 5 Minimal — or Plate 8 for the travel set), drop the barrel into the cradles, and slide the `2 × bearing_cap` pieces straight down into the upright slots (do not glue the axles).
 
 ## Rebuilding from Source
 
