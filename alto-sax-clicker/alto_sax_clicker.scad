@@ -125,24 +125,24 @@ module sax_outer_solid() {
     translate([0, 0, body_h - 2])
         cylinder(h = 5.5, r1 = tube_r_top + 1.8, r2 = tube_r_top + 1.4, $fn = 40);
 
-    // 6. Curved alto sax S-neck + mouthpiece
+    // 6. Curved alto sax S-neck + mouthpiece (curves backward -Y toward player)
     neck_pts = [
-        [0,  0.0, body_h + 2],
-        [0,  2.5, body_h + 11],
-        [0,  8.5, body_h + 19],
-        [0, 17.5, body_h + 23],
-        [0, 27.0, body_h + 23],
-        [0, 34.0, body_h + 20]
+        [0,   0.0, body_h + 2],
+        [0,  -2.5, body_h + 11],
+        [0,  -8.5, body_h + 19],
+        [0, -17.5, body_h + 23],
+        [0, -27.0, body_h + 23],
+        [0, -34.0, body_h + 20]
     ];
     neck_r = [10.4, 9.4, 8.3, 7.5, 6.9, 6.6];
     swept_tube(neck_pts, neck_r);
 
     // Cork collar & tapered mouthpiece
     mouth_pts = [
-        [0, 34.0, body_h + 20],
-        [0, 41.0, body_h + 17.5],
-        [0, 50.0, body_h + 14.0],
-        [0, 56.0, body_h + 11.5]
+        [0, -34.0, body_h + 20],
+        [0, -41.0, body_h + 17.5],
+        [0, -50.0, body_h + 14.0],
+        [0, -56.0, body_h + 11.5]
     ];
     mouth_r = [7.4, 7.2, 5.0, 3.2];
     swept_tube(mouth_pts, mouth_r);
