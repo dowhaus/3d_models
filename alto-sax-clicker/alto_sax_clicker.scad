@@ -16,18 +16,23 @@ mx_plate_thick  = 1.55;   // Standard MX snap-in plate thickness
 mx_cavity_w     = 14.8;   // Internal cavity width behind plate
 mx_cavity_d     = 9.5;    // Depth behind plate for switch housing & pins
 
-// MX box stem socket (5.5x5.5mm rounded-square box stem prevents splitting + grips firmly)
-stem_box_w      = 5.5;    // Clears 10x10mm MX switch top housing without dragging
-stem_h          = 5.2;    // 4.2mm socket depth + solid roof
-cross_len       = 4.25;   // Cross arm length (nominal 4.0mm + FDM clearance)
-cross_w         = 1.32;   // Cross slot width (nominal 1.2mm + 0.12mm Silk PLA+ firm grip)
+// MX stem socket (matched to MakerWorld 2513119 / 1x3 clicker: Ø5.66mm round stem
+// with flared base gusset and tapered 1.40->1.24mm cross slot for easy entry + firm grip)
+stem_outer_d    = 5.66;   // Round stem clears switch collars cleanly
+stem_gusset_d   = 7.6;    // Flared base gusset where stem meets cap ceiling
+stem_h          = 5.6;    // 4.6mm engagement + 1.0mm clearance
+cross_len_entry = 4.28;   // Easy entry at stem tip
+cross_len_deep  = 4.10;   // Firm grip deeper in
+cross_w_entry   = 1.40;   // Easy entry at stem tip
+cross_w_deep    = 1.24;   // Firm interference grip deeper in
 
 // Keycap square base (fills 16.2x16.2mm recessed well cleanly with 0.6mm clearance per side)
 cap_base_w      = 15.0;
 cap_base_r      = 1.5;
-cap_inner_w     = 12.2;
+cap_inner_w     = 12.3;
 cap_inner_r     = 0.8;
-cap_total_h     = 7.1;    // 1.8mm top + 5.3mm hollow skirt (sits 0.6mm inside bezel rim)
+cap_top_t       = 2.4;    // 2.4mm solid top (2.0mm min after 0.4mm dish -> rigid, never thin)
+cap_total_h     = 7.7;    // 2.4mm top + 5.3mm hollow skirt (sits 0.6mm inside bezel rim)
 
 // Alignment pins (3mm printed pins or filament/dowel)
 pin_d           = 3.0;
@@ -285,27 +290,34 @@ module rounded_square_2d(w, r) {
         square([w - 2 * r, w - 2 * r], center = true);
 }
 
-// Reinforced rounded-square MX box stem extending from Z=0 to Z=stem_h (chamfered entry)
+// Round Ø5.66mm MX stem with flared ceiling gusset and tapered cross slot (Z=0 at ceiling, Z=stem_h at entry)
 module mx_stem_centered() {
     difference() {
-        linear_extrude(height = stem_h)
-            rounded_square_2d(stem_box_w, 0.8);
-        translate([0, 0, stem_h / 2 + 1.0]) {
-            cube([cross_len, cross_w, stem_h], center = true);
-            cube([cross_w, cross_len, stem_h], center = true);
+        union() {
+            cylinder(h = stem_h, d = stem_outer_d, $fn = 36);
+            // Flared base gusset at cap ceiling (Z = 0..1.8mm) for high strength
+            cylinder(h = 1.8, d1 = stem_gusset_d, d2 = stem_outer_d, $fn = 36);
         }
-        // Lead-in chamfer at open end of stem for easy switch insertion
-        translate([0, 0, stem_h - 0.35]) {
-            cube([cross_len + 0.5, cross_w + 0.5, 0.8], center = true);
-            cube([cross_w + 0.5, cross_len + 0.5, 0.8], center = true);
+        // Tapered cross slot: (cross_w_deep x cross_len_deep) at Z=0.6 -> (cross_w_entry x cross_len_entry) at Z=stem_h
+        hull() {
+            translate([0, 0, 0.6])
+                cube([cross_len_deep, cross_w_deep, 0.1], center = true);
+            translate([0, 0, stem_h + 0.1])
+                cube([cross_len_entry, cross_w_entry, 0.1], center = true);
+        }
+        hull() {
+            translate([0, 0, 0.6])
+                cube([cross_w_deep, cross_len_deep, 0.1], center = true);
+            translate([0, 0, stem_h + 0.1])
+                cube([cross_w_entry, cross_len_entry, 0.1], center = true);
         }
     }
 }
 
 module pearl_keycap_cavity() {
     hull() {
-        translate([0, 0, 1.8])
-            cylinder(h = 0.2, d = pearl_d - 3.0, $fn = 48);
+        translate([0, 0, cap_top_t])
+            cylinder(h = 0.2, d = pearl_d - 2.8, $fn = 48);
         translate([0, 0, cap_total_h - 0.19])
             linear_extrude(height = 0.2)
                 rounded_square_2d(cap_inner_w, cap_inner_r);
@@ -313,62 +325,59 @@ module pearl_keycap_cavity() {
 }
 
 module pearl_keycap_assembled() {
-    translate([0, 0, cap_total_h - 1.8 - stem_h])
+    translate([0, 0, cap_total_h - cap_top_t - stem_h])
     rotate([180, 0, 0])
     translate([0, 0, -stem_h])
         mx_stem_centered();
 
     difference() {
         union() {
-            // Morph from 15.0x15.0mm square base (Z=0) to Ø14.8mm round pearl (Z=5.3..7.1)
             hull() {
                 linear_extrude(height = 0.2)
                     rounded_square_2d(cap_base_w, cap_base_r);
-                translate([0, 0, 5.1])
+                translate([0, 0, cap_total_h - cap_top_t - 0.2])
                     cylinder(h = 0.2, d = pearl_d, $fn = 48);
             }
-            translate([0, 0, 5.3])
-                cylinder(h = 1.8, d = pearl_d, $fn = 48);
+            translate([0, 0, cap_total_h - cap_top_t])
+                cylinder(h = cap_top_t, d = pearl_d, $fn = 48);
         }
-        // Tapered hollow inner cavity (1.4-1.5mm solid wall everywhere, clears 10x10mm switch)
         translate([0, 0, cap_total_h])
         mirror([0, 0, 1])
             pearl_keycap_cavity();
-        // Subtle 0.6mm pearl dish on top
-        translate([0, 0, cap_total_h + 10.6])
+        // Subtle 0.4mm pearl dish on top (leaves 2.0mm solid center)
+        translate([0, 0, cap_total_h + 10.8])
             sphere(r = 11.2, $fn = 48);
     }
 }
 
 module pearl_keycap_printable() {
-    // Print upside-down: round pearl face at Z=0, morphing smoothly to 15.0x15.0mm square base at Z=7.1
+    // Print upside-down: round pearl face at Z=0, morphing smoothly to 15.0x15.0mm square base at Z=7.7
     difference() {
         union() {
-            cylinder(h = 1.8, d = pearl_d, $fn = 48);
+            cylinder(h = cap_top_t, d = pearl_d, $fn = 48);
             hull() {
-                translate([0, 0, 1.8])
+                translate([0, 0, cap_top_t])
                     cylinder(h = 0.2, d = pearl_d, $fn = 48);
                 translate([0, 0, cap_total_h - 0.2])
                     linear_extrude(height = 0.2)
                         rounded_square_2d(cap_base_w, cap_base_r);
             }
         }
-        // Tapered hollow inner cavity (1.4-1.5mm solid wall everywhere)
         pearl_keycap_cavity();
-        // Subtle 0.6mm pearl dish on Z=0 face
+        // Subtle 0.4mm pearl dish on Z=0 face (leaves 2.0mm solid center)
         translate([0, 0, -0.01])
-            cylinder(h = 0.6, d1 = pearl_d - 4.0, d2 = pearl_d - 6.0, $fn = 48);
+            cylinder(h = 0.4, d1 = pearl_d - 4.0, d2 = pearl_d - 6.0, $fn = 48);
     }
-    translate([0, 0, 1.8])
+    translate([0, 0, cap_top_t])
         mx_stem_centered();
 }
 
 module octave_keycap_cavity() {
     hull() {
-        translate([0, 0, 1.8])
+        translate([0, 0, cap_top_t])
         hull() {
-            translate([0, -3.5, 0]) cylinder(h = 0.2, d = 11.0, $fn = 36);
-            translate([0,  5.5, 0]) cylinder(h = 0.2, d = 7.2,  $fn = 36);
+            translate([0, -3.5, 0]) cylinder(h = 0.2, d = 11.2, $fn = 36);
+            translate([0,  5.5, 0]) cylinder(h = 0.2, d = 7.4,  $fn = 36);
         }
         translate([0, 0, cap_total_h - 0.19])
             linear_extrude(height = 0.2)
@@ -378,7 +387,7 @@ module octave_keycap_cavity() {
 
 // Thumb octave paddle keycap (square base morphing to teardrop sax octave key)
 module octave_keycap_assembled() {
-    translate([0, 0, cap_total_h - 1.8 - stem_h])
+    translate([0, 0, cap_total_h - cap_top_t - stem_h])
     rotate([180, 0, 0])
     translate([0, 0, -stem_h])
         mx_stem_centered();
@@ -388,16 +397,16 @@ module octave_keycap_assembled() {
             hull() {
                 linear_extrude(height = 0.2)
                     rounded_square_2d(cap_base_w, cap_base_r);
-                translate([0, 0, 5.1])
+                translate([0, 0, cap_total_h - cap_top_t - 0.2])
                 hull() {
                     translate([0, -3.5, 0]) cylinder(h = 0.2, d = 14.0, $fn = 36);
                     translate([0,  5.5, 0]) cylinder(h = 0.2, d = 10.0, $fn = 36);
                 }
             }
-            translate([0, 0, 5.3])
+            translate([0, 0, cap_total_h - cap_top_t])
             hull() {
-                translate([0, -3.5, 0]) cylinder(h = 1.8, d = 14.0, $fn = 36);
-                translate([0,  5.5, 0]) cylinder(h = 1.8, d = 10.0, $fn = 36);
+                translate([0, -3.5, 0]) cylinder(h = cap_top_t, d = 14.0, $fn = 36);
+                translate([0,  5.5, 0]) cylinder(h = cap_top_t, d = 10.0, $fn = 36);
             }
         }
         translate([0, 0, cap_total_h])
@@ -410,11 +419,11 @@ module octave_keycap_printable() {
     difference() {
         union() {
             hull() {
-                translate([0, -3.5, 0]) cylinder(h = 1.8, d = 14.0, $fn = 36);
-                translate([0,  5.5, 0]) cylinder(h = 1.8, d = 10.0, $fn = 36);
+                translate([0, -3.5, 0]) cylinder(h = cap_top_t, d = 14.0, $fn = 36);
+                translate([0,  5.5, 0]) cylinder(h = cap_top_t, d = 10.0, $fn = 36);
             }
             hull() {
-                translate([0, 0, 1.8])
+                translate([0, 0, cap_top_t])
                 hull() {
                     translate([0, -3.5, 0]) cylinder(h = 0.2, d = 14.0, $fn = 36);
                     translate([0,  5.5, 0]) cylinder(h = 0.2, d = 10.0, $fn = 36);
@@ -426,7 +435,7 @@ module octave_keycap_printable() {
         }
         octave_keycap_cavity();
     }
-    translate([0, 0, 1.8])
+    translate([0, 0, cap_top_t])
         mx_stem_centered();
 }
 
