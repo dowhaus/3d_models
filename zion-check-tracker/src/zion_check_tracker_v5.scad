@@ -19,43 +19,54 @@
 $fn = 48;
 PART = "assembly";
 FACE_INDEX = 0;
+SCALE = 1.0;
 
 SIDES = 7;
-BARREL_LENGTH = 124.0;
-R_OUT = 34.0;
-STAVE_T = 5.0;
+BARREL_LENGTH = 124.0 * SCALE;
+R_OUT = 34.0 * SCALE;
+STAVE_T = (SCALE < 1.0) ? 3.8 : 5.0;
+
+function apothem(r) = r * cos(180 / SIDES);
+APO_OUT = apothem(R_OUT);               // 30.63294 at 1.0
+APO_IN = APO_OUT - STAVE_T;             // 25.63294 at 1.0
+SIDE_OUT = 2 * R_OUT * sin(180 / SIDES); // 29.50409 at 1.0
+R_IN = APO_IN / cos(180 / SIDES);
 
 // Recess & faceplate dimensions (6 layers = 1.20 mm at 0.20 mm layer height)
 POCKET_DEPTH = 1.20;
 PLATE_THICKNESS = 1.20;
-POCKET_W = 26.0;         // on 29.504 mm face -> 1.75 mm side rims
-PLATE_W = 25.4;          // 0.30 mm clearance per side
-POCKET_BOTTOM_Z = 1.8;   // 1.8 mm bottom rim
-POCKET_STRAIGHT_H = 119.2; // straight pocket Z = 1.8 .. 121.0
-// 45-deg top chamfer: Z = 121.0 .. 122.2 (leaves 1.8 mm top rim)
-PLATE_LEN = 118.6;       // 0.30 mm clearance per end inside 119.2 mm pocket
+POCKET_W = (SCALE == 1.0) ? 26.0 : (SIDE_OUT - 3.0); // 26.0 at 1.0, ~17.65 at 0.70
+PLATE_W = POCKET_W - 0.6;                // 0.30 mm clearance per side
+POCKET_BOTTOM_Z = 1.8;                   // 1.8 mm bottom rim
+POCKET_STRAIGHT_H = BARREL_LENGTH - 2 * POCKET_BOTTOM_Z - POCKET_DEPTH; // 119.2 at 1.0, 82.0 at 0.70
+// 45-deg top chamfer: leaves 1.8 mm top rim
+PLATE_LEN = POCKET_STRAIGHT_H - 0.6;     // 0.30 mm clearance per end
 
 // Axle & socket dimensions (enlarged for 2.9x strength and wider detent flats)
-AXLE_FLAT_R = 5.80;
-AXLE_CIRC_R = AXLE_FLAT_R / cos(180 / SIDES); // 6.437574 mm (~12.9 mm corner dia)
-AXLE_LENGTH = 15.0;
-SOCKET_DEPTH = 12.0;
+AXLE_FLAT_R = (SCALE == 1.0) ? 5.80 : 4.20;
+AXLE_CIRC_R = AXLE_FLAT_R / cos(180 / SIDES); // 6.437574 mm at 1.0
+AXLE_LENGTH = (SCALE == 1.0) ? 15.0 : 12.0;
+SOCKET_DEPTH = (SCALE == 1.0) ? 12.0 : 10.0;
 SOCKET_CLEAR = 0.20;     // radial clearance for glued 7-flat plug
 
-// Base / assembly dimensions (flat saddle at Z=54.0; no round detent bump so 5.59 mm flat sits solid)
-AXLE_CENTER_X = 70.0;    // supports at |X| 63..77 -> 1.0 mm clear per side for 124 mm barrel
-SUPPORT_TOP_Z = 54.0;
-BARREL_Z = SUPPORT_TOP_Z + AXLE_FLAT_R; // 59.80 mm (axle flat rests directly on 54.0 mm flat saddle)
+// Base / assembly dimensions (flat saddle; no round detent bump so flat sits solid)
+UPRIGHT_W = (SCALE == 1.0) ? 14.0 : 10.0;
+CAP_W = (SCALE == 1.0) ? 25.5 : 20.0;
+Y_PILLAR_CENTER = (SCALE == 1.0) ? 19.0 : 15.25;
+Y_PILLAR_W = (SCALE == 1.0) ? 12.0 : 10.0;
+AXLE_CENTER_X = BARREL_LENGTH / 2 + 1.0 + UPRIGHT_W / 2; // 70.0 at 1.0 -> 1.0 mm clear per side
+SUPPORT_TOP_Z = (SCALE == 1.0) ? 54.0 : (6.0 + 5.0 + R_OUT - AXLE_FLAT_R);
+BARREL_Z = SUPPORT_TOP_Z + AXLE_FLAT_R; // 59.80 mm at 1.0 (axle flat rests directly on flat saddle)
 BARREL_ROT = 180 / SIDES; // puts one flat down (-Z) and face k=0 at +25.714 deg top-front
 
-// Flat-saddle heptagon kinematics (relative to SUPPORT_TOP_Z=54.0, cz=5.80):
-//   rest (flat down): top_z = 12.238 mm | mid-turn peak (12.857 deg): top_z = 12.552 mm
-CAP_SNUG_R = AXLE_CIRC_R + 0.03;      // 6.467574 mm (12.94 mm bore; 12.27 mm ceiling)
+// Flat-saddle heptagon kinematics (rest +0.03 mm clearance, mid-turn peak friction)
+CAP_SNUG_R = AXLE_CIRC_R + 0.03;      // 6.467574 mm at 1.0
 
 // Storage pocket dimensions (2.0 mm PETG walls, shifted +Y to clear barrel, +X to clear +X axle)
+CAP_H = (SCALE == 1.0) ? 16.0 : 12.0;
 WALL_T = 2.0;
 WALL_BOTTOM_Z = 6.0;
-WALL_TOP_Z = 70.0;
+WALL_TOP_Z = SUPPORT_TOP_Z + CAP_H;     // 70.0 at 1.0, 42.6 at 0.70
 COMMON_OUTER_H = WALL_TOP_Z - WALL_BOTTOM_Z;            // 64
 COMMON_OUTER_CENTER_Z = WALL_BOTTOM_Z + COMMON_OUTER_H / 2; // 38
 COMMON_CLEAR_MIN_Z = 5.8;                               // flush with 6.0 mm base plate (-0.2 mm avoids coplanar CSG)
@@ -104,20 +115,14 @@ PEN_BLOCK_CENTER_X = (PEN_BLOCK_MIN_X + PEN_BLOCK_MAX_X) / 2; // 102.25
 PEN_BLOCK_CENTER_Y = (PEN_BLOCK_MIN_Y + PEN_BLOCK_MAX_Y) / 2; // 46.5
 PEN_INNER_R = 7.5;       // 15 mm clear bore
 
-function apothem(r) = r * cos(180 / SIDES);
-APO_OUT = apothem(R_OUT);               // 30.63294
-APO_IN = APO_OUT - STAVE_T;             // 25.63294
-SIDE_OUT = 2 * R_OUT * sin(180 / SIDES); // 29.50409
-R_IN = APO_IN / cos(180 / SIDES);
-
-// Typography (approved v3/v4 layout, nudged 0.8 mm inward for clean border on 118.6 mm plate)
+// Typography (approved v3/v4 layout, nudged inward for clean border)
 FONT = "Liberation Sans:style=Bold";
-LEFT_SIZE = 5.4;
-RULE_SIZE = 7.5;
-LEFT_X = -57.2;
-RULE_X = 57.2;
-LEFT_ROW_TOP_Y = 6.5;
-LEFT_ROW_BOTTOM_Y = -6.5;
+LEFT_SIZE = 5.4 * SCALE;
+RULE_SIZE = 7.5 * SCALE;
+LEFT_X = -(PLATE_LEN / 2 - 2.1);
+RULE_X = (PLATE_LEN / 2 - 2.1);
+LEFT_ROW_TOP_Y = 6.5 * SCALE;
+LEFT_ROW_BOTTOM_Y = -6.5 * SCALE;
 RULE_Y = 0.0;
 
 label_cells = [
@@ -196,10 +201,10 @@ module hollow_cavity(r_circ, straight_h, cone_h) {
 
 // Standing single-piece barrel core (Z = 0 .. BARREL_LENGTH)
 module barrel_core_standing(len=BARREL_LENGTH, z_pock_start=POCKET_BOTTOM_Z, pock_h=POCKET_STRAIGHT_H, two_sockets=true) {
-    hollow_bot = 16.0;
+    hollow_bot = (SCALE == 1.0) ? 16.0 : (SOCKET_DEPTH + 3.0);
     cone_h = APO_IN; // 45-deg internal self-supporting ceiling
-    top_bulkhead = 14.0; // >= SOCKET_DEPTH + 2.0 mm so top socket sits cleanly in solid
-    hollow_top = len - top_bulkhead - cone_h; // 124 - 14 - 25.63 = 84.37
+    top_bulkhead = SOCKET_DEPTH + 2.0; // >= SOCKET_DEPTH + 2.0 mm so top socket sits cleanly in solid
+    hollow_top = len - top_bulkhead - cone_h; // 124 - 14 - 25.63 = 84.37 at 1.0
     difference() {
         hept_prism(R_OUT, len);
 
@@ -297,66 +302,70 @@ module axle_plug_print() {
 // Open U-channel bottom lets each cap slide straight down onto the installed axle.
 // 12.94 mm U-arch (12.27 mm ceiling: 0.03 mm rest clearance, 0.28 mm interference at turn peaks).
 module bearing_cap_local() {
-    cap_h = WALL_TOP_Z - SUPPORT_TOP_Z; // 16.0
-    cz = BARREL_Z - SUPPORT_TOP_Z;      // 5.80
+    cap_h = CAP_H;
+    cz = BARREL_Z - SUPPORT_TOP_Z;
     difference() {
-        translate([0, 0, cap_h / 2]) cube([14, 25.5, cap_h], center=true);
+        translate([0, 0, cap_h / 2]) cube([UPRIGHT_W, CAP_W, cap_h], center=true);
         translate([0, 0, cz])
-            rotate([0, 90, 0]) cylinder(r=CAP_SNUG_R, h=18, center=true);
+            rotate([0, 90, 0]) cylinder(r=CAP_SNUG_R, h=UPRIGHT_W + 4, center=true);
         translate([0, 0, (cz - 0.2) / 2])
-            cube([18, 2 * CAP_SNUG_R, cz + 0.4], center=true);
+            cube([UPRIGHT_W + 4, 2 * CAP_SNUG_R, cz + 0.4], center=true);
     }
 }
 
 module bearing_cap_print() {
-    translate([0, 0, 7])
+    translate([0, 0, UPRIGHT_W / 2])
         rotate([0, 90, 0])
             bearing_cap_local();
 }
 
-// Base modules (dz shifts barrel axis/saddle/cap pocket vertically; 0 for card bases, -14 for minimal)
-MINIMAL_BASE_DZ = -14.0; // lowers barrel Z=59.8 -> 45.8 (11.8 mm lowest corner, 5.8 mm above 6 mm base)
+// Base modules (dz shifts barrel axis/saddle/cap pocket vertically; 0 for card bases, -14 for minimal at 1.0)
+MINIMAL_BASE_DZ = (SCALE == 1.0) ? -14.0 : 0.0;
 
 module supports(dz = 0) {
     up_bot = WALL_BOTTOM_Z - 0.5;
     up_top = WALL_TOP_Z + dz;
+    total_y = 2 * (Y_PILLAR_CENTER + Y_PILLAR_W / 2);
+    gap_y = 2 * (Y_PILLAR_CENTER - Y_PILLAR_W / 2);
+    sad_z = SUPPORT_TOP_Z + dz;
     for (s = [-1, 1]) {
-        translate([s * AXLE_CENTER_X, 0, SUPPORT_TOP_Z + dz - 2.0])
-            cube([14, 42, 4], center=true);
-        for (y = [-19, 19])
-            translate([s * AXLE_CENTER_X, y, (up_bot + up_top) / 2])
-                cube([14, 12, up_top - up_bot], center=true);
+        difference() {
+            translate([s * AXLE_CENTER_X, 0, (up_bot + up_top) / 2])
+                cube([UPRIGHT_W, total_y, up_top - up_bot], center=true);
+            translate([s * AXLE_CENTER_X, 0, sad_z + (up_top - sad_z + 1) / 2])
+                cube([UPRIGHT_W + 2, gap_y, up_top - sad_z + 1], center=true);
+        }
     }
 }
 
 // Slot-machine-style active-round arrows on both ends pointing AT EACH OTHER (+X / -X)
 // across the exact middle of the active k=0 face (tilted 25.714 deg forward from +Z).
-// Each stem rises from the front upright (|X|=65..70, Y=-21.5..-13.5) and
-// fuses solidly into a tilted 45-deg self-supporting arrowhead tapering inward to |X|=62.2
-// (0.2 mm clear of +-62 mm barrel ends so both early and v5 barrels drop straight in).
 module timing_pointers(dz = 0) {
-    tip_r = 35.0; // 1.0 mm clear of R_OUT=34.0 rotating corners
-    tip_y = -tip_r * sin(BARREL_ROT);             // -15.19
+    tip_r = R_OUT + 1.0; // 1.0 mm clear of rotating corners
+    tip_y = -tip_r * sin(BARREL_ROT);
     tip_z = BARREL_Z + dz + tip_r * cos(BARREL_ROT);
     stem_bot = WALL_TOP_Z + dz - 0.5;
     stem_top = tip_z + 2.5;
+    stem_w = (SCALE == 1.0) ? 5.0 : 4.0;
+    stem_d = (SCALE == 1.0) ? 8.0 : 9.0;
+    stem_inner_x = (SCALE == 1.0) ? 65.0 : (AXLE_CENTER_X - UPRIGHT_W / 2 + 1.0);
+    stem_x = stem_inner_x + stem_w / 2;
+    stem_y = (SCALE == 1.0) ? -17.5 : -13.0;
+    tip_x = BARREL_LENGTH / 2 + 0.2;
+    base_x = stem_inner_x + 0.3;
     for (s = [-1, 1]) {
-        // Vertical stem rooted in front upright (|X| = 65.0..70.0, Y = -21.5..-13.5)
-        // Entire arrowhead base sits cleanly inside the flat |X|=65.0 inner face of this stem.
-        translate([s * 67.5, -17.5, (stem_bot + stem_top) / 2])
-            cube([5.0, 8.0, stem_top - stem_bot], center=true);
+        translate([s * stem_x, stem_y, (stem_bot + stem_top) / 2])
+            cube([stem_w, stem_d, stem_top - stem_bot], center=true);
 
-        // Slot-machine arrowhead protruding inward from |X|=65.3 to sharp tip at |X|=62.2.
-        // Rotated by BARREL_ROT so its upper face is parallel to the active k=0 face.
         translate([0, tip_y, tip_z])
             rotate([BARREL_ROT, 0, 0])
                 polyhedron(
                     points = [
-                        [s * 62.2,  0.0,  0.0],   // 0: sharp arrow tip pointing across face
-                        [s * 65.3, -4.5,  1.5],   // 1: front-top corner (inside stem)
-                        [s * 65.3,  2.0,  1.5],   // 2: back-top corner (inside stem)
-                        [s * 65.3,  0.0, -3.5],   // 3: back-bottom corner (inside stem, >=45 deg slope)
-                        [s * 65.3, -4.5, -3.5]    // 4: front-bottom corner (inside stem)
+                        [s * tip_x,   0.0,  0.0],   // 0: sharp arrow tip pointing across face
+                        [s * base_x, -4.5,  1.5],   // 1: front-top corner (inside stem)
+                        [s * base_x,  2.0,  1.5],   // 2: back-top corner (inside stem)
+                        [s * base_x,  0.0, -3.5],   // 3: back-bottom corner (inside stem, >=45 deg slope)
+                        [s * base_x, -4.5, -3.5]    // 4: front-bottom corner (inside stem)
                     ],
                     faces = s > 0 ? [
                         [0, 1, 2],
@@ -472,9 +481,11 @@ module base_cards_only() {
 // Lowered by MINIMAL_BASE_DZ (-14.0 mm -> BARREL_Z = 45.8 mm, max Z = 79.83 mm) while keeping
 // the identical 16.0 mm cap pocket for Plate 4 spring/tight caps.
 module base_minimal() {
+    base_w = (SCALE == 1.0) ? 159.0 : (2 * (AXLE_CENTER_X + UPRIGHT_W / 2 + 2.5));
+    base_d = (SCALE == 1.0) ? 84.0 : (2 * (Y_PILLAR_CENTER + Y_PILLAR_W / 2 + 10.0));
     union() {
         translate([0, 0, 3])
-            cube([159, 84, 6], center=true); // X = -79.5..+79.5, Y = -42..+42
+            cube([base_w, base_d, 6], center=true);
         supports(MINIMAL_BASE_DZ);
         timing_pointers(MINIMAL_BASE_DZ);
     }
