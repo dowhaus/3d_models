@@ -16,11 +16,11 @@ mx_plate_thick  = 1.55;   // Standard MX snap-in plate thickness
 mx_cavity_w     = 14.8;   // Internal cavity width behind plate
 mx_cavity_d     = 9.5;    // Depth behind plate for switch housing & pins
 
-// MX cross stem socket
-stem_outer_d    = 5.7;
-stem_h          = 4.2;
-cross_len       = 4.25;   // Cross arm length (nominal 4.0mm + FDM clearance)
-cross_w         = 1.32;   // Cross slot width (nominal 1.2mm + FDM clearance)
+// MX cross stem socket (calibrated for Silk PLA+ with zero-drag clearance)
+stem_outer_d    = 5.2;    // Clears MX/box switch top housings without dragging
+stem_h          = 4.8;
+cross_len       = 4.40;   // Cross arm length (nominal 4.0mm + Silk PLA+ clearance)
+cross_w         = 1.42;   // Cross slot width (nominal 1.2mm + Silk PLA+ clearance)
 
 // Alignment pins (3mm printed pins or filament/dowel)
 pin_d           = 3.0;
@@ -34,14 +34,18 @@ body_h          = 124;
 tube_r_bot      = 14.0;
 tube_r_top      = 11.0;
 
-// Front key plate plane & back octave key plate plane
-front_plate_y   = 13.2;
-back_plate_y    = -12.2;
+// Front key plate plane & back octave key plate plane (recessed 5.5mm inside key-cup wells)
+recess_depth    = 5.5;    // Hides entire 5.0mm upper switch housing inside bezel well
+recess_well_w   = 16.2;   // Clears 15.6mm MX switch flange + 14.8mm keycap skirt
+front_bezel_y   = 15.0;   // Outer rim of front key-cup bezels
+back_bezel_y    = -14.0;  // Outer rim of back octave key bezel
+front_plate_y   = front_bezel_y - recess_depth; // 9.5mm (snap-in ledge recessed 5.5mm)
+back_plate_y    = back_bezel_y + recess_depth;  // -8.5mm (snap-in ledge recessed 5.5mm)
 
 // 6 front keys (upper stack: B, A, G; lower stack: F, E, D) - 17.0mm spacing
 key_z           = [101, 84, 67, 49, 32, 15];
-// 1 back thumb octave key (above upper stack)
-octave_z        = 113;
+// 1 back thumb octave key (above upper stack, clear of top front switch cavity)
+octave_z        = 117;
 
 // Bow & Bell geometry (wide U-bend + forward tilt for ample switch & finger clearance)
 bow_r_curve     = 30.0;   // Radius of U-bend centerline (bell center at Y = 60mm)
@@ -49,7 +53,7 @@ bell_tilt_deg   = 16.0;   // Forward tilt of bell away from lower keys
 bell_h          = 44.0;   // Height of bell above Z=0
 
 // Keycap dimensions
-pearl_d         = 15.0;   // Fits cleanly on 17.0mm spacing
+pearl_d         = 14.8;   // 0.7mm radial clearance inside 16.2mm recessed well
 pearl_h         = 5.2;
 
 // ---------- Helper Modules ----------
@@ -64,13 +68,17 @@ module swept_tube(pts, radii) {
     }
 }
 
-// Single MX switch cutout + internal pin cavity, oriented along +Y (or -Y if rot_z=180)
+// Single MX switch cutout + recessed upper well + internal pin cavity
 module mx_pocket(pos, rot_z = 0) {
     translate(pos)
     rotate([0, 0, rot_z]) {
-        // Plate cutout (14.05 x 14.05) from Y = +1 down to Y = -mx_plate_thick
-        translate([0, (1.0 - mx_plate_thick) / 2, 0])
-            cube([mx_cutout, mx_plate_thick + 1.0, mx_cutout], center = true);
+        // Upper recessed well (16.2 x 16.2) from Y = 0 out past bezel rim so switch housing is hidden
+        translate([0, (recess_depth + 2.0) / 2, 0])
+            cube([recess_well_w, recess_depth + 2.0, recess_well_w], center = true);
+
+        // Plate cutout (14.05 x 14.05) from Y = +0.5 down to Y = -mx_plate_thick
+        translate([0, (0.5 - mx_plate_thick) / 2, 0])
+            cube([mx_cutout, mx_plate_thick + 0.5, mx_cutout], center = true);
 
         // Internal cavity behind plate for housing & pins
         translate([0, -mx_plate_thick - mx_cavity_d / 2 + 0.01, 0])
@@ -78,18 +86,18 @@ module mx_pocket(pos, rot_z = 0) {
     }
 }
 
-// Key-cup bezel around each front switch for authentic sax look + flat mounting face
+// Key-cup bezel around each front switch (wide enough for 16.2x16.2mm recessed well)
 module front_key_bezel(z_pos) {
-    translate([0, front_plate_y - 4.0, z_pos])
+    translate([0, front_bezel_y - 7.5, z_pos])
     rotate([-90, 0, 0])
-        cylinder(h = 4.0, r1 = 11.8, r2 = 11.0, $fn = 40);
+        cylinder(h = 7.5, r1 = 13.0, r2 = 12.4, $fn = 40);
 }
 
-// Back octave key boss (wide enough to fully enclose 14.05x14.05mm switch corners)
+// Back octave key boss (wide enough for 16.2x16.2mm recessed well)
 module back_octave_boss(z_pos) {
-    translate([0, back_plate_y + 4.0, z_pos])
+    translate([0, back_bezel_y + 7.5, z_pos])
     rotate([90, 0, 0])
-        cylinder(h = 4.0, r1 = 12.2, r2 = 11.2, $fn = 40);
+        cylinder(h = 7.5, r1 = 13.0, r2 = 12.4, $fn = 40);
 }
 
 // Full saxophone outer shell (solid before subtracting switch cavities)
@@ -97,14 +105,14 @@ module sax_outer_solid() {
     // 1. Main conical body tube (Z = 0 to body_h)
     cylinder(h = body_h, r1 = tube_r_bot, r2 = tube_r_top, $fn = 48);
 
-    // 2. Front key-stack spine & bezels so switches sit on a clean flat plane
+    // 2. Front key-stack spine & bezels so switches sit on a clean recessed plane
     hull() {
-        translate([0, front_plate_y - 4.0, key_z[5]])
-            rotate([-90, 0, 0]) cylinder(h = 4.0, r = 9.8, $fn = 36);
-        translate([0, front_plate_y - 4.0, key_z[0]])
-            rotate([-90, 0, 0]) cylinder(h = 4.0, r = 9.6, $fn = 36);
-        translate([0, 2.0, key_z[5]]) sphere(r = 10.0, $fn = 32);
-        translate([0, 2.0, key_z[0]]) sphere(r = 9.8, $fn = 32);
+        translate([0, front_bezel_y - 7.5, key_z[5]])
+            rotate([-90, 0, 0]) cylinder(h = 7.5, r = 11.5, $fn = 36);
+        translate([0, front_bezel_y - 7.5, key_z[0]])
+            rotate([-90, 0, 0]) cylinder(h = 7.5, r = 11.5, $fn = 36);
+        translate([0, 2.0, key_z[5]]) sphere(r = 10.5, $fn = 32);
+        translate([0, 2.0, key_z[0]]) sphere(r = 10.2, $fn = 32);
     }
     for (kz = key_z) {
         front_key_bezel(kz);
@@ -265,84 +273,92 @@ module mx_stem_post() {
     }
 }
 
-// Centered MX stem socket extending from Z=0 to Z=stem_h
+// Centered MX stem socket extending from Z=0 to Z=stem_h (with chamfered entry flare)
 module mx_stem_centered() {
     difference() {
         cylinder(h = stem_h, d = stem_outer_d, $fn = 32);
-        translate([0, 0, stem_h / 2 + 0.2]) {
-            cube([cross_len, cross_w, stem_h + 0.6], center = true);
-            cube([cross_w, cross_len, stem_h + 0.6], center = true);
+        translate([0, 0, stem_h / 2 + 0.3]) {
+            cube([cross_len, cross_w, stem_h + 0.8], center = true);
+            cube([cross_w, cross_len, stem_h + 0.8], center = true);
+        }
+        // Lead-in chamfer at top of stem (print orientation) for effortless switch insertion
+        translate([0, 0, stem_h - 0.35]) {
+            cube([cross_len + 0.5, cross_w + 0.5, 0.8], center = true);
+            cube([cross_w + 0.5, cross_len + 0.5, 0.8], center = true);
         }
     }
 }
 
-// Pearl keycap (assembled orientation: stem at bottom Z=0..stem_h, cap top above)
+// Pearl keycap (assembled orientation: hollow skirt + stem)
 module pearl_keycap_assembled() {
-    // Stem extends down from cap underside; leave 1.2mm collar clearance above switch housing
-    translate([0, 0, 0])
+    translate([0, 0, 2.6])
         mx_stem_centered();
-
-    // Keycap disc with gentle concave pearl dish on top
-    translate([0, 0, stem_h - 0.8])
+    translate([0, 0, 1.0])
     difference() {
         union() {
-            cylinder(h = 2.6, d1 = pearl_d, d2 = pearl_d - 1.2, $fn = 48);
-            translate([0, 0, 2.6])
-                cylinder(h = 1.0, d1 = pearl_d - 1.2, d2 = pearl_d - 3.2, $fn = 48);
+            cylinder(h = 3.2, d = pearl_d, $fn = 48);
+            translate([0, 0, 3.2])
+                cylinder(h = 1.4, d1 = pearl_d, d2 = pearl_d - 2.0, $fn = 48);
         }
-        // Subtle concave pearl dish
-        translate([0, 0, 11.2])
+        translate([0, 0, -0.01])
+            cylinder(h = 3.0, d = pearl_d - 2.8, $fn = 48);
+        translate([0, 0, 12.6])
             sphere(r = 9.0, $fn = 48);
     }
 }
 
-// Printable orientation for pearl keycap (top flat-ish face down? No, stem-up or top-down?)
-// Actually, printing stem-UP (flat underside with stem sticking up? No, stem is on the bottom, so
-// printing upside-down puts the rim on the bed, but concave dish is slight. Better: flat-bottom skirt
-// around the stem, or print right-side-up with a small chamfered stem? Wait: if printed upside-down,
-// the 1.2mm concave dish bridges/overhangs easily; OR make the top flat-rimmed with a raised pearl ring!)
 module pearl_keycap_printable() {
-    // Print upside-down with flat rim on Z=0 and stem pointing up (+Z) — zero supports!
+    // Print upside-down with flat rim on Z=0, hollow skirt around stem (+Z) — zero supports!
     difference() {
         union() {
-            // Outer rim & cap body (flat on bed at Z=0)
             cylinder(h = 1.4, d1 = pearl_d - 2.0, d2 = pearl_d, $fn = 48);
             translate([0, 0, 1.4])
-                cylinder(h = 2.4, d = pearl_d, $fn = 48);
-            // Stem pointing up
-            translate([0, 0, 3.8 - 0.5])
-                mx_stem_centered();
+                cylinder(h = 3.2, d = pearl_d, $fn = 48);
         }
-        // Subtle 0.6mm pearl recess on Z=0 face (easy 45-deg chamfered dish)
+        // Hollow skirt bore (clears switch top housing completely during full 4mm travel)
+        translate([0, 0, 1.6])
+            cylinder(h = 3.1, d = pearl_d - 2.8, $fn = 48);
+        // Subtle 0.6mm pearl dish on Z=0 face
         translate([0, 0, -0.01])
             cylinder(h = 0.6, d1 = pearl_d - 4.0, d2 = pearl_d - 6.0, $fn = 48);
     }
+    translate([0, 0, 1.6])
+        mx_stem_centered();
 }
 
-// Thumb octave paddle keycap (teardrop/oval sax octave key shape)
+// Thumb octave paddle keycap (teardrop/oval sax octave key shape with hollow skirt)
 module octave_keycap_assembled() {
-    mx_stem_centered();
-    translate([0, 0, stem_h - 0.8])
-    hull() {
-        translate([0, -3.5, 0]) cylinder(h = 3.2, d = 14.0, $fn = 36);
-        translate([0,  5.5, 0]) cylinder(h = 3.2, d = 10.0, $fn = 36);
+    translate([0, 0, 2.6])
+        mx_stem_centered();
+    translate([0, 0, 1.0])
+    difference() {
+        hull() {
+            translate([0, -3.5, 0]) cylinder(h = 4.2, d = 14.0, $fn = 36);
+            translate([0,  5.5, 0]) cylinder(h = 4.2, d = 10.0, $fn = 36);
+        }
+        translate([0, 0, -0.01])
+            cylinder(h = 2.8, d = 11.4, $fn = 36);
     }
 }
 
 module octave_keycap_printable() {
-    union() {
-        hull() {
-            translate([0, -3.5, 0]) cylinder(h = 1.2, d1 = 12.4, d2 = 14.0, $fn = 36);
-            translate([0,  5.5, 0]) cylinder(h = 1.2, d1 = 8.4,  d2 = 10.0, $fn = 36);
+    difference() {
+        union() {
+            hull() {
+                translate([0, -3.5, 0]) cylinder(h = 1.2, d1 = 12.4, d2 = 14.0, $fn = 36);
+                translate([0,  5.5, 0]) cylinder(h = 1.2, d1 = 8.4,  d2 = 10.0, $fn = 36);
+            }
+            translate([0, 0, 1.2])
+            hull() {
+                translate([0, -3.5, 0]) cylinder(h = 3.0, d = 14.0, $fn = 36);
+                translate([0,  5.5, 0]) cylinder(h = 3.0, d = 10.0, $fn = 36);
+            }
         }
-        translate([0, 0, 1.2])
-        hull() {
-            translate([0, -3.5, 0]) cylinder(h = 2.2, d = 14.0, $fn = 36);
-            translate([0,  5.5, 0]) cylinder(h = 2.2, d = 10.0, $fn = 36);
-        }
-        translate([0, 0, 3.4 - 0.5])
-            mx_stem_centered();
+        translate([0, 0, 1.5])
+            cylinder(h = 2.8, d = 11.4, $fn = 36);
     }
+    translate([0, 0, 1.5])
+        mx_stem_centered();
 }
 
 module alignment_pin_printable() {
@@ -379,7 +395,7 @@ if (part == "preview_assembled") {
         translate([0, front_plate_y, kz]) {
             mock_mx_switch();
             color("#f7f4eb")
-            translate([0, 4.2, 0])
+            translate([0, 2.0, 0])
             rotate([-90, 0, 0])
                 pearl_keycap_assembled();
         }
@@ -390,7 +406,7 @@ if (part == "preview_assembled") {
     rotate([0, 0, 180]) {
         mock_mx_switch();
         color("#f7f4eb")
-        translate([0, 4.2, 0])
+        translate([0, 2.0, 0])
         rotate([-90, 0, 0])
             octave_keycap_assembled();
     }
