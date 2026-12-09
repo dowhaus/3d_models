@@ -30,7 +30,7 @@ pin_hole_depth  = 5.5;    // Per half
 
 // ---------- Saxophone Body Dimensions (mm) ----------
 // Assembled coordinates: X = left/right (split at X=0), Y = front(+)/back(-), Z = up(+)
-body_h          = 118;
+body_h          = 124;
 tube_r_bot      = 14.0;
 tube_r_top      = 11.0;
 
@@ -39,14 +39,14 @@ front_plate_y   = 13.2;
 back_plate_y    = -12.2;
 
 // 6 front keys (upper stack: B, A, G; lower stack: F, E, D) - 17.0mm spacing
-key_z           = [95, 78, 61, 42, 25, 8];
+key_z           = [101, 84, 67, 49, 32, 15];
 // 1 back thumb octave key (above upper stack)
-octave_z        = 110;
+octave_z        = 113;
 
-// Bow & Bell geometry
-bow_r_curve     = 22.0;   // Radius of U-bend centerline
-bell_tilt_deg   = 10.0;   // Forward tilt of bell
-bell_h          = 52.0;   // Height of bell above Z=0
+// Bow & Bell geometry (wide U-bend + forward tilt for ample switch & finger clearance)
+bow_r_curve     = 30.0;   // Radius of U-bend centerline (bell center at Y = 60mm)
+bell_tilt_deg   = 16.0;   // Forward tilt of bell away from lower keys
+bell_h          = 44.0;   // Height of bell above Z=0
 
 // Keycap dimensions
 pearl_d         = 15.0;   // Fits cleanly on 17.0mm spacing
@@ -125,24 +125,24 @@ module sax_outer_solid() {
     translate([0, 0, body_h - 2])
         cylinder(h = 5.5, r1 = tube_r_top + 1.8, r2 = tube_r_top + 1.4, $fn = 40);
 
-    // 6. Curved alto sax S-neck + mouthpiece
+    // 6. Curved alto sax S-neck + mouthpiece (curves backward -Y toward player)
     neck_pts = [
-        [0,  0.0, body_h + 2],
-        [0,  2.5, body_h + 11],
-        [0,  8.5, body_h + 19],
-        [0, 17.5, body_h + 23],
-        [0, 27.0, body_h + 23],
-        [0, 34.0, body_h + 20]
+        [0,   0.0, body_h + 2],
+        [0,  -2.5, body_h + 11],
+        [0,  -8.5, body_h + 19],
+        [0, -17.5, body_h + 23],
+        [0, -27.0, body_h + 23],
+        [0, -34.0, body_h + 20]
     ];
     neck_r = [10.4, 9.4, 8.3, 7.5, 6.9, 6.6];
     swept_tube(neck_pts, neck_r);
 
     // Cork collar & tapered mouthpiece
     mouth_pts = [
-        [0, 34.0, body_h + 20],
-        [0, 41.0, body_h + 17.5],
-        [0, 50.0, body_h + 14.0],
-        [0, 56.0, body_h + 11.5]
+        [0, -34.0, body_h + 20],
+        [0, -41.0, body_h + 17.5],
+        [0, -50.0, body_h + 14.0],
+        [0, -56.0, body_h + 11.5]
     ];
     mouth_r = [7.4, 7.2, 5.0, 3.2];
     swept_tube(mouth_pts, mouth_r);
@@ -156,7 +156,7 @@ module sax_outer_solid() {
     ];
     bow_r = [
         for (i = [0 : bow_steps])
-            tube_r_bot + (17.0 - tube_r_bot) * (i / bow_steps)
+            tube_r_bot + (15.5 - tube_r_bot) * (i / bow_steps)
     ];
     swept_tube(bow_pts, bow_r);
 
@@ -170,7 +170,7 @@ module sax_outer_solid() {
     bell_r = [
         for (i = [0 : bell_steps])
             let(t = i / bell_steps)
-            17.0 + 9.5 * pow(t, 2.2)
+            15.5 + 8.0 * pow(t, 2.2)
     ];
     bell_top = bell_pts[bell_steps];
     difference() {
@@ -186,8 +186,8 @@ module sax_outer_solid() {
     translate(bell_top)
     rotate([-bell_tilt_deg, 0, 0]) {
         rotate_extrude($fn = 48)
-            translate([25.2, 0, 0])
-                circle(r = 2.4, $fn = 24);
+            translate([22.4, 0, 0])
+                circle(r = 2.2, $fn = 24);
     }
 
     // Bow guard / brace between main body and bell base
@@ -197,12 +197,13 @@ module sax_outer_solid() {
     }
 }
 
-// Alignment pin holes on the X=0 split plane
+// Alignment pin holes on the X=0 split plane (5 pins including upper neck)
 pin_positions = [
-    [0,  0,   110],
-    [0,  0,    50],
-    [0,  22,  -18],
-    [0,  46,   14]
+    [0, -27,  body_h + 23],
+    [0,   0,  113],
+    [0,   0,   55],
+    [0,  30,  -25],
+    [0,  62,   14]
 ];
 
 module sax_body_complete() {
@@ -413,7 +414,7 @@ if (part == "preview_assembled") {
     octave_keycap_printable();
 
 } else if (part == "alignment_pins") {
-    for (i = [0 : 3]) {
+    for (i = [0 : len(pin_positions) - 1]) {
         translate([0, i * 7, pin_d/2 - 0.15])
             alignment_pin_printable();
     }
