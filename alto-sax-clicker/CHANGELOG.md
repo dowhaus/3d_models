@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/dowhaus/3d_models/compare/alto-sax-clicker-v0.2.0...alto-sax-clicker-v0.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **alto-sax-clicker:** open bell clearance, flip neck to -Y, and add 5th neck pin ([#9](https://github.com/dowhaus/3d_models/issues/9)) ([f1d15d8](https://github.com/dowhaus/3d_models/commit/f1d15d8700130e3fb23da9f10b2f9585ebf206ba))
+* **alto-sax-clicker:** point S-neck and mouthpiece backward (-Y) opposite bell ([#8](https://github.com/dowhaus/3d_models/issues/8)) ([008c881](https://github.com/dowhaus/3d_models/commit/008c8816bb38656440d3de64457c326f3a7503a6))
+
 ## [0.2.0](https://github.com/dowhaus/3d_models/compare/alto-sax-clicker-v0.1.0...alto-sax-clicker-v0.2.0) (2026-12-08)
 
 
