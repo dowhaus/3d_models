@@ -25,7 +25,7 @@ Silk PLA+ has elastomer/gloss additives that cause delamination and spaghetti fa
 
 ## Assembly
 
-1. Insert the 5 alignment pins into one half of the body.
+1. Insert the 4 alignment pins into one half of the body.
 2. Apply CA (superglue) to the mating face and press `left_half` and `right_half` together.
 3. Snap 7 Cherry MX-style switches into the sockets (retention clips on top/bottom edges).
 4. Press the 6 round pearl keycaps onto the front switches and the teardrop keycap onto the back thumb octave switch.

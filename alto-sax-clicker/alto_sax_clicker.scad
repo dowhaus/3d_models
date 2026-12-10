@@ -217,13 +217,12 @@ module sax_outer_solid() {
     }
 }
 
-// Alignment pin holes on the X=0 split plane (5 pins including upper neck)
+// Alignment pin holes on the X=0 split plane (4 pins in solid wall sections, clear of switch cavities)
 pin_positions = [
-    [0, -27,  body_h + 23],
-    [0,   0,  113],
-    [0,   0,   55],
-    [0,  30,  -25],
-    [0,  62,   14]
+    [0, -27.0, body_h + 23], // Upper S-neck
+    [0,  -7.5, 76],          // Mid-body back spine (behind front switch cavities)
+    [0,  30.0, -25],         // Bottom U-bow
+    [0,  62.0, 14]           // Bell base
 ];
 
 module sax_body_complete() {
