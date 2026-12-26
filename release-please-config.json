@@ -11,6 +11,10 @@
     "zion-check-tracker": {
       "release-type": "simple",
       "package-name": "zion-check-tracker"
+    },
+    "straw-dispenser": {
+      "release-type": "simple",
+      "package-name": "straw-dispenser"
     }
   }
 }
