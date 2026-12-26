@@ -1,7 +1,7 @@
 // Parametric mechanical parts for the Curvy Ogee Straw Dispenser
 // Calibrated for Bambu Lab P2S (0.4 mm nozzle, 0.20 mm layer height).
-// Total assembled height: 223.5 mm (8.80"), fitting inside a 9.00" (228.6 mm) drawer
-// with 5.1 mm (0.20") clearance.
+// Total assembled height: 225.5 mm (8.88"), fitting inside a 9.00" (228.6 mm) drawer
+// with 3.1 mm (0.12") clearance.
 //
 // Sized for 7.75" (196.85 mm) straws.
 
@@ -14,7 +14,7 @@ part = "assembly";
 // --- Shared cup reference dimensions (must match src/generate_cup.py) ---
 cup_od = 114.0;
 cup_id = 104.0;
-cup_height = 208.0;
+cup_height = 210.0;
 cup_floor = 3.0;
 straw_len = 196.85; // 7.75 in
 
@@ -54,7 +54,7 @@ lid_od = cup_od + 0.8;    // 114.8 mm (0.4 mm overhang per side blocks dust)
 lid_thick = 3.5;
 skirt_od = cup_id - 2 * skirt_radial_clear; // 103.2 mm
 skirt_wall = 3.2;
-skirt_h = 4.0;
+skirt_h = 2.5;
 hole_w = shaft_w + 2 * fit_clear; // 12.1 mm
 hole_t = shaft_t + 2 * fit_clear; // 8.5 mm
 
@@ -112,16 +112,18 @@ module lid() {
             cylinder(d1 = lid_od - 1.2, d2 = lid_od, h = 0.6);
             translate([0, 0, 0.6])
                 cylinder(d = lid_od, h = lid_thick - 0.6);
-            // Dust-seal skirt facing UP when printed upside-down
+            // Dust-seal skirt facing UP when printed upside-down (outer + inner bevels)
             translate([0, 0, lid_thick]) {
                 difference() {
                     union() {
-                        cylinder(d = skirt_od, h = skirt_h - 1.2);
-                        translate([0, 0, skirt_h - 1.2])
-                            cylinder(d1 = skirt_od, d2 = skirt_od - 2.4, h = 1.2);
+                        cylinder(d = skirt_od, h = skirt_h - 1.0);
+                        translate([0, 0, skirt_h - 1.0])
+                            cylinder(d1 = skirt_od, d2 = skirt_od - 2.0, h = 1.0);
                     }
                     translate([0, 0, -0.1])
-                        cylinder(d = skirt_od - 2 * skirt_wall, h = skirt_h + 0.2);
+                        cylinder(d = skirt_od - 2 * skirt_wall, h = skirt_h - 0.9);
+                    translate([0, 0, skirt_h - 1.0])
+                        cylinder(d1 = skirt_od - 2 * skirt_wall, d2 = skirt_od - 2 * skirt_wall + 1.6, h = 1.1);
                 }
             }
             // Central guide boss inside skirt

@@ -10,12 +10,12 @@ Vertical pull-up straw dispenser designed to fit inside a **9.0" (228.6 mm)** ta
 
 ## Dimensions & Capacity
 
-- **Total assembled height:** `223.5 mm` (`8.80"`) — **`5.1 mm` (`0.20"`) clearance** under a `9.0"` drawer ceiling
+- **Total assembled height:** `225.5 mm` (`8.88"`) — **`3.1 mm` (`0.12"`) clearance** under a `9.0"` drawer ceiling
 - **Cup outer diameter:** `114.0 mm` (`4.49"`) at raised ribs & smooth collars (`110.0 mm` inside recessed ogee cells)
 - **Cup inner diameter:** `104.0 mm` (`4.09"`) smooth cylinder
-- **Cup height:** `208.0 mm` (`3.0 mm` solid floor, `205.0 mm` interior depth)
-- **Lid outer diameter:** `114.8 mm` (`0.4 mm` dust-blocking overhang per side + `4.0 mm` self-centering inner skirt)
-- **Straw headroom inside closed cup:** `3.15 mm` above `196.85 mm` (`7.75"`) straws
+- **Cup height:** `210.0 mm` (`3.0 mm` solid floor, `207.0 mm` interior depth)
+- **Lid outer diameter:** `114.8 mm` (`0.4 mm` dust-blocking overhang per side + `2.5 mm` double-beveled self-centering inner skirt)
+- **Straw headroom inside closed cup:** `5.15 mm` to lid underside (`2.65 mm` clear below the dust-seal skirt) above `196.85 mm` (`7.75"`) straws
 - **Approximate capacity:** ~190–230 standard `5.5–6.0 mm` drinking straws (loose packing around the central post)
 
 ## Files

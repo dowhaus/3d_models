@@ -15,13 +15,13 @@ import sys
 R_OUT = 57.0          # Outer radius at raised ribs and smooth collars (114.0 mm OD)
 R_CELL = 55.0         # Outer radius at recessed ogee cell floor (2.0 mm relief)
 R_IN = 52.0           # Smooth inner wall radius (104.0 mm ID)
-HEIGHT = 208.0        # Total cup height (rim at z = 208.0 mm)
+HEIGHT = 210.0        # Total cup height (rim at z = 210.0 mm)
 FLOOR_THICK = 3.0     # Solid bottom thickness
 
 # Pattern layout
 N_LOBES = 16          # Columns of ogee cells around circumference
 Z_BOT_COLLAR = 14.0   # Smooth bottom band height
-Z_TOP_COLLAR = 22.0   # Smooth top band height (taller collar, matches reference)
+Z_TOP_COLLAR = 24.0   # Smooth top band height (taller collar, matches reference)
 N_TIERS = 4.0         # Full vertical wave periods inside patterned zone
 FADE_H = 4.5          # Smooth transition ramp into top/bottom collars
 
