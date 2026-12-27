@@ -11,6 +11,10 @@
     "zion-check-tracker": {
       "release-type": "simple",
       "package-name": "zion-check-tracker"
+    },
+    "rv-kitchen-tech-rack": {
+      "release-type": "simple",
+      "package-name": "rv-kitchen-tech-rack"
     }
   }
 }
