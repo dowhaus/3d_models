@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/dowhaus/3d_models/compare/rv-kitchen-tech-rack-v1.0.0...rv-kitchen-tech-rack-v1.1.0) (2026-12-27)
+
+
+### Features
+
+* **rv-kitchen-tech-rack:** add RVLock V4 fob + Shelly Plus Uni wall tray ([#19](https://github.com/dowhaus/3d_models/issues/19)) ([f38ddc5](https://github.com/dowhaus/3d_models/commit/f38ddc5989b7a89d2099c58df641797abf704a95))
+
 ## 1.0.0 (2026-12-27)
 
 
