@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/dowhaus/3d_models/compare/alto-sax-clicker-v0.2.1...alto-sax-clicker-v0.2.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **alto-sax-clicker:** add square-base box-stem keycaps morphing to pearl/teardrop ([#12](https://github.com/dowhaus/3d_models/issues/12)) ([719d0f3](https://github.com/dowhaus/3d_models/commit/719d0f3e113f1c79e2a379b4914a7234758ac580))
+
 ## [0.2.1](https://github.com/dowhaus/3d_models/compare/alto-sax-clicker-v0.2.0...alto-sax-clicker-v0.2.1) (2026-12-09)
 
 
