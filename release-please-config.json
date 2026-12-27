@@ -19,6 +19,10 @@
     "rv-kitchen-tech-rack": {
       "release-type": "simple",
       "package-name": "rv-kitchen-tech-rack"
+    },
+    "tablet-mount-system": {
+      "release-type": "simple",
+      "package-name": "tablet-mount-system"
     }
   }
 }
