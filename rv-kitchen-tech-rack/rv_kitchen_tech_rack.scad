@@ -8,7 +8,7 @@
 // Recommended print: 0.4 mm nozzle, 0.20 mm layers, 3-4 walls, 20% gyroid infill, NO supports.
 
 /* [Render Selection] */
-part = "assembly"; // [assembly, ha_green, utr_lr, drok, minternet_g4ar, minternet_g4se]
+part = "assembly"; // [assembly, ha_green, utr_lr, drok, rvlock_bridge, minternet_g4ar, minternet_g4se]
 
 /* [Common Tolerances & Hardware (mm)] */
 wall = 3.5;
@@ -40,6 +40,13 @@ utr_clr_z = 1.5;
 /* [DROK 9-36V->12V 3A Converter (B0B6VL787X) Universal Saddle] */
 drok_max_w = 68.0;
 drok_max_h = 46.0;
+
+/* [RVLock V4 Bridge Tray (Shelly Plus Uni + RVLock V4 Fob)] */
+fob_bay_w = 68.0;    // generous pocket for RVLock V4 fob (~62 x 36 x 14 mm)
+fob_bay_h = 42.0;
+uni_bay_w = 42.0;    // Shelly Plus Uni (~37 x 21 x 16 mm) + wire bend room
+uni_bay_h = 42.0;
+rvlock_rail_h = 10.0;
 
 /* [Minternet / T-Mobile 5G Gateway] */
 g4ar_w = 180.0; g4ar_d = 76.0;  // TMO-G4AR (Arcadyan) 228 H x 180 W x 76 D
@@ -286,6 +293,70 @@ module minternet_cradle(gw_w, gw_d) {
     }
 }
 
+// Dual-bay wall tray for RVLock V4 Spare-Fob Bridge
+// Left bay: RVLock V4 key fob | Right bay: Shelly Plus Uni (9-28V DC)
+// Wires exit RIGHT (+X) toward Anderson Powerpole 12V feed & optional reed switch.
+module rvlock_bridge() {
+    divider = 3.0;
+    in_w = fob_bay_w + divider + uni_bay_w;
+    in_h = max(fob_bay_h, uni_bay_h);
+    base_w = in_w + 2 * wall;
+    base_h = in_h + 2 * wall + 2 * ear_h;
+    t = 4.0;
+
+    difference() {
+        union() {
+            // Backplate with top/bottom mounting ears
+            linear_extrude(height = t)
+                rounded_rect_2d(base_w, base_h, fillet_r);
+
+            // Outer top, bottom, and left walls (-X closed)
+            translate([-base_w/2, -in_h/2 - wall, t])
+                cube([wall, in_h + 2 * wall, rvlock_rail_h]);
+            translate([-base_w/2, -in_h/2 - wall, t])
+                cube([base_w, wall, rvlock_rail_h]);
+            translate([-base_w/2, in_h/2, t])
+                cube([base_w, wall, rvlock_rail_h]);
+
+            // Center divider rib with notch for Lock/Unlock solder leads
+            translate([-base_w/2 + wall + fob_bay_w, -in_h/2, t])
+                cube([divider, in_h, rvlock_rail_h]);
+
+            // Right-side cable-comb / zip-tie anchor tabs (+X)
+            for (sy = [-1, 1]) {
+                translate([base_w/2 - 1, sy * 12 - 6, 0])
+                    cube([10, 12, t + 3]);
+            }
+        }
+
+        // 4 countersunk wall-mount holes
+        for (sx = [-1, 1], sy = [-1, 1]) {
+            translate([sx * (base_w/2 - 16), sy * (in_h/2 + wall + ear_h/2), 0])
+                countersunk_hole(t);
+        }
+
+        // Wire pass-through notch in center divider (fob -> Shelly Plus Uni OUT1/OUT2)
+        translate([-base_w/2 + wall + fob_bay_w - 0.1, -9, t + 1])
+            cube([divider + 0.2, 18, rvlock_rail_h + 1]);
+
+        // Zip-tie strap channels across both bays (locks fob & Shelly Plus Uni flat)
+        for (bx = [-base_w/2 + wall + fob_bay_w/2, -base_w/2 + wall + fob_bay_w + divider + uni_bay_w/2]) {
+            translate([bx - zip_w/2, -in_h/2 - 1, -0.1])
+                cube([zip_w, in_h + 2, 2.0]);
+            for (sy = [-1, 1]) {
+                translate([bx - zip_w/2, sy * (in_h/2 + wall/2) - zip_h/2, -0.1])
+                    cube([zip_w, zip_h, t + rvlock_rail_h + 1]);
+            }
+        }
+
+        // Right-side cable tie slots (Anderson Powerpole 12V + optional reed switch)
+        for (sy = [-1, 1]) {
+            translate([base_w/2 + 3.5, sy * 12 - zip_w/2, -0.1])
+                cube([zip_h, zip_w, t + 4]);
+        }
+    }
+}
+
 // --- Dispatch ---
 if (part == "ha_green") {
     device_bracket(ha_w, ha_h, ha_d, ha_clr_xy, ha_clr_z, vent_rows = 3, vent_cols = 3);
@@ -293,6 +364,8 @@ if (part == "ha_green") {
     device_bracket(utr_w, utr_h, utr_d, utr_clr_xy, utr_clr_z, vent_rows = 2, vent_cols = 3);
 } else if (part == "drok") {
     drok_saddle();
+} else if (part == "rvlock_bridge") {
+    rvlock_bridge();
 } else if (part == "minternet_g4ar") {
     minternet_cradle(g4ar_w, g4ar_d);
 } else if (part == "minternet_g4se") {
@@ -302,5 +375,6 @@ if (part == "ha_green") {
     translate([-130, 95, 0]) device_bracket(ha_w, ha_h, ha_d, ha_clr_xy, ha_clr_z, 3, 3);
     translate([-130, -45, 0]) device_bracket(utr_w, utr_h, utr_d, utr_clr_xy, utr_clr_z, 2, 3);
     translate([-130, -155, 0]) drok_saddle();
-    translate([80, -30, 0]) minternet_cradle(g4ar_w, g4ar_d);
+    translate([80, 60, 0]) minternet_cradle(g4ar_w, g4ar_d);
+    translate([80, -85, 0]) rvlock_bridge();
 }
