@@ -15,6 +15,10 @@
     "straw-dispenser": {
       "release-type": "simple",
       "package-name": "straw-dispenser"
+    },
+    "rv-kitchen-tech-rack": {
+      "release-type": "simple",
+      "package-name": "rv-kitchen-tech-rack"
     }
   }
 }
