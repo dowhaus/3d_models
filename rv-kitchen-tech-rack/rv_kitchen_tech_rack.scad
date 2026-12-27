@@ -8,7 +8,7 @@
 // Recommended print: 0.4 mm nozzle, 0.20 mm layers, 3-4 walls, 20% gyroid infill, NO supports.
 
 /* [Render Selection] */
-part = "assembly"; // [assembly, ha_green, utr_lr, drok, rvlock_bridge, minternet_g4ar, minternet_g4se]
+part = "assembly"; // [assembly, ha_green, utr_lr, drok, rvlock_bridge, rvlock_bridge_lid, minternet_g4ar, minternet_g4se]
 
 /* [Common Tolerances & Hardware (mm)] */
 wall = 3.5;
@@ -357,6 +357,47 @@ module rvlock_bridge() {
     }
 }
 
+// Press-fit dust cover for RVLock V4 Bridge Tray (protects bare Shelly Plus Uni PCB)
+// Prints FLAT on top face Z=0; open RIGHT (+X) notch clears Anderson/reed wires.
+module rvlock_bridge_lid() {
+    divider = 3.0;
+    in_w = fob_bay_w + divider + uni_bay_w;
+    in_h = max(fob_bay_h, uni_bay_h);
+    outer_w = in_w + 2 * wall;
+    outer_h = in_h + 2 * wall;
+    clr = 0.30;               // FDM slip/press-fit clearance (0.4 mm nozzle)
+    lid_t = 2.4;
+    skirt_w = 2.2;
+    skirt_h = 6.5;
+
+    difference() {
+        union() {
+            // Flat top plate
+            translate([-outer_w/2, -outer_h/2, 0])
+                cube([outer_w, outer_h, lid_t]);
+
+            // Inner friction-fit skirt along top, bottom, and left walls (-X)
+            translate([-in_w/2 + clr, -in_h/2 + clr, lid_t])
+                cube([skirt_w, in_h - 2 * clr, skirt_h]);
+            translate([-in_w/2 + clr, -in_h/2 + clr, lid_t])
+                cube([in_w - clr - 4, skirt_w, skirt_h]);
+            translate([-in_w/2 + clr, in_h/2 - clr - skirt_w, lid_t])
+                cube([in_w - clr - 4, skirt_w, skirt_h]);
+        }
+
+        // Light ventilation / heat-escape slots over the Shelly Plus Uni bay
+        for (i = [-1, 0, 1]) {
+            translate([outer_w/2 - wall - uni_bay_w/2, i * 10, -0.1])
+                linear_extrude(height = lid_t + 0.2)
+                    slot_2d(26, 4.2);
+        }
+
+        // Right-side (+X) shallow notch for wire exit clearance
+        translate([outer_w/2 - 6, -18, lid_t - 0.1])
+            cube([7, 36, skirt_h + 1]);
+    }
+}
+
 // --- Dispatch ---
 if (part == "ha_green") {
     device_bracket(ha_w, ha_h, ha_d, ha_clr_xy, ha_clr_z, vent_rows = 3, vent_cols = 3);
@@ -366,6 +407,8 @@ if (part == "ha_green") {
     drok_saddle();
 } else if (part == "rvlock_bridge") {
     rvlock_bridge();
+} else if (part == "rvlock_bridge_lid") {
+    rvlock_bridge_lid();
 } else if (part == "minternet_g4ar") {
     minternet_cradle(g4ar_w, g4ar_d);
 } else if (part == "minternet_g4se") {
@@ -376,5 +419,6 @@ if (part == "ha_green") {
     translate([-130, -45, 0]) device_bracket(utr_w, utr_h, utr_d, utr_clr_xy, utr_clr_z, 2, 3);
     translate([-130, -155, 0]) drok_saddle();
     translate([80, 60, 0]) minternet_cradle(g4ar_w, g4ar_d);
-    translate([80, -85, 0]) rvlock_bridge();
+    translate([80, -70, 0]) rvlock_bridge();
+    translate([80, -155, 0]) rvlock_bridge_lid();
 }
