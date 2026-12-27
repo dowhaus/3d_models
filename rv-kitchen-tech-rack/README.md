@@ -4,6 +4,16 @@ Modular, vibration-safe wall-mount brackets for the **2005 Forest River Georgeto
 
 ![RV Kitchen Tech Rack Assembly](renders/assembly.png)
 
+## Ready-to-Print Bambu Studio Project
+
+- **`RV_Kitchen_Tech_Rack_PETG.3mf`** — 4 plates configured for **Bambu Lab P2S** (`0.20mm Standard @BBL P2S`, `Generic PETG @BBL P2S`, `0.4 mm` nozzle, Textured PEI, 3 walls, 20% gyroid infill, no supports):
+  - **Plate 1:** `ha_green` + `drok`
+  - **Plate 2:** `utr_lr`
+  - **Plate 3:** `minternet_g4ar` *(print only if your gateway sticker says `TMO-G4AR`)*
+  - **Plate 4:** `minternet_g4se` *(print only if your gateway sticker says `TMO-G4SE`)*
+
+*(Verified with Bambu Studio CLI `--export-3mf` and `--slice 0` across all 4 plates — exit code 0.)*
+
 ## Included Parts (`stl/`)
 
 | File | Device | Dimensions (mm) | Notes |
