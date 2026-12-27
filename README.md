@@ -13,6 +13,7 @@ Personal repository of **AI-generated** 3D printable models, OpenSCAD sources, a
 | [alto-sax-clicker](./alto-sax-clicker/) | Alto saxophone fidget clicker for 7 Cherry MX switches (6 front pearl keys + 1 back thumb octave key), tuned for SUNLU Gold Silk PLA+ | OpenSCAD + Bambu `.3mf` |
 | [zion-check-tracker](./zion-check-tracker/) | Mechanical check tracker (`Zion_Check_Tracker` PLA & PETG plates + test prints) | Source + Bambu `.3mf` |
 | [straw-dispenser](./straw-dispenser/) | Vertical pull-up straw dispenser with curvy ogee exterior for 7.75" straws (fits 9" drawer) | OpenSCAD + Python + Bambu `.3mf` |
+| [tablet-mount-system](./tablet-mount-system/) | Minimal fridge-magnet (`20×3 mm`) and wall-screw (`#8/M4`) tablet mounts for Fire HD 10/8 and 7"–10" Android tablets (3 styles, 6 plates) | OpenSCAD + Python + Bambu `.3mf` |
 
 ## Downloading Releases
 
