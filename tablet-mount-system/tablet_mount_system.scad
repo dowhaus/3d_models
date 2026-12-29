@@ -37,8 +37,8 @@ screw_cs_d   = 9.2;    // countersink head outer diameter
 screw_cs_h   = 2.8;    // countersink depth
 
 back_t       = 4.8;    // base backplate thickness (1.55 mm solid roof over magnets)
-dt_h         = 3.6;    // dovetail track height (tablet back rests at back_t + dt_h = 8.4 mm)
-standoff_t   = back_t + dt_h; // 8.4 mm uniform tablet-back plane across all parts
+dt_h         = 3.8;    // dovetail track height (tablet back rests at back_t + dt_h = 8.6 mm)
+standoff_t   = back_t + dt_h; // 8.6 mm uniform tablet-back plane across all parts
 
 wall         = 3.8;    // cradle bottom/side wall thickness
 lip_w        = 7.2;    // front retaining bezel lip width
@@ -47,9 +47,9 @@ slot_d_univ  = 11.0;   // universal slot depth for 7.5-10.5 mm bare tablets
 
 /* [Dovetail Profile (45-deg, 100% Support-Free)] */
 dt_w_base    = 18.0;   // slot width at bottom (z = 0..dt_flat)
-dt_flat      = 1.0;    // vertical land before 45-deg taper
-dt_slope     = 2.6;    // 45-deg taper height (dt_flat + dt_slope == dt_h)
-dt_w_top     = dt_w_base - 2 * dt_slope; // 12.8 mm mouth width
+dt_flat      = 1.8;    // wide vertical land (1.65 mm solid bed contact on wings!)
+dt_slope     = 2.0;    // 45-deg taper height (dt_flat + dt_slope == dt_h)
+dt_w_top     = dt_w_base - 2 * dt_slope; // 14.0 mm mouth width
 dt_rail_w    = 4.0;    // outer rail wall thickness (total track width = 26.0 mm)
 
 clr_slide    = 0.35;   // smooth thumb-slide clearance for top latch
@@ -266,24 +266,27 @@ module top_latch_clean(slot_d = slot_d_univ) {
                 linear_extrude(height = tongue_len + eps)
                 dt_tongue_2d(clr = clr_slide, clr_z = 0.20);
 
-            // 5. Detent nubs at Z_p = 28.0 mm (aligns with Y_t = 18 mm when locked)
+            // 5. Self-supporting 45-deg diamond detent nubs at Z_p = 28.0 mm (0 flat overhang!)
             for (sx = [-1, 1]) {
-                translate([sx * (dt_w_base / 2 - clr_slide), 0.70, 28.0])
-                    rotate([0, 0, 45])
-                    cube([1.3, 1.3, 2.0], center = true);
+                translate([sx * (dt_w_base / 2 - clr_slide), 0.90, 28.0])
+                    hull() {
+                        cube([0.2, 1.0, 3.6], center = true);
+                        translate([sx * 0.75, 0, 0])
+                            cube([0.2, 1.0, 1.6], center = true);
+                    }
             }
         }
 
-        // Symmetrical spring-flex beam relief slots (cantilever anchored at Z_p=13, free at Z_p=34)
+        // Symmetrical spring-flex beam relief slots (cantilever anchored at Z_p=13, free at Z_p=33.5)
+        // Cut extends cleanly to the tip of the tongue (Z_p=40) so zero floating plastic remains!
         for (sx = [-1, 1]) {
             x_inner = sx > 0 ? 4.3 : -5.7;
             translate([x_inner, -eps, 13.0])
-                cube([1.4, dt_h + 2 * eps, 22.0]);
-            // Open exit cut freeing the bottom tip of each flex beam (overlaps vertical slot by 0.2 mm)
+                cube([1.4, dt_h + 2 * eps, 28.0]);
             x_exit = sx > 0 ? 4.1 : -(dt_w_base / 2 + 1.0);
             w_exit = dt_w_base / 2 - 4.1 + 1.0;
             translate([x_exit, -eps, 33.4])
-                cube([w_exit, dt_h + 2 * eps, 1.8]);
+                cube([w_exit, dt_h + 2 * eps, 8.0]);
         }
     }
 }
@@ -307,8 +310,10 @@ module corner_wing_r(wing_len, slot_d = slot_d_univ, pin_xs = []) {
     difference() {
         union() {
             // 1. Horizontal male dovetail bar running cleanly from X_p = 0..wing_len
+            // Shifted down by -clr_snug so the bottom flat face sits DEAD FLUSH at Z_p = 0.00 mm
+            // on the print bed across the entire wing length (zero floating regions!).
             // rotate([0, 90, 0]) maps 2D (x, y) + extrude z -> (z, y, -x)
-            translate([0, 0, dt_w_base / 2])
+            translate([0, 0, dt_w_base / 2 - clr_snug])
                 rotate([0, 90, 0])
                 linear_extrude(height = wing_len)
                     dt_tongue_2d(clr = clr_snug, clr_z = 0.15);
@@ -353,16 +358,18 @@ module corner_wing_l(wing_len, slot_d = slot_d_univ, pin_xs = []) {
 
 // ============================================================================
 // SHARED COMPONENT: Horizontal-Printed Shear-Strong Locking Pins
-// Lying flat on Y with a 0.4 mm bed flat so layer lines run lengthwise!
+// Flat-bottomed D-profile slices BOTH head and shaft flush to Z=0.00 mm so
+// the entire pin rests solidly on the bed (zero floating cantilever, max shear strength!).
 // ============================================================================
 module lock_pin_flat(shaft_d = pin_wing_d, shaft_l = 7.4, head_d = 6.6, head_h = 1.0) {
-    flat_cut = 0.45;
     r_head   = head_d / 2;
     r_shaft  = shaft_d / 2;
-    r_tip    = r_shaft - 0.6;
+    // Slice flat at z_axis = r_shaft - 0.55 so head, full shaft, AND tip all sit flat at Z=0!
+    z_axis   = r_shaft - 0.55;
+    r_tip    = z_axis + 0.12; // sliced cleanly at Z=0.00 mm (zero tangent pinch)
     tot_l    = head_h + shaft_l;
 
-    translate([0, 0, r_head - flat_cut])
+    translate([0, 0, z_axis])
     difference() {
         rotate([0, 90, 0])
             rotate_extrude()
@@ -371,12 +378,12 @@ module lock_pin_flat(shaft_d = pin_wing_d, shaft_l = 7.4, head_d = 6.6, head_h =
                 [r_head,  0],
                 [r_head,  head_h],
                 [r_shaft, head_h],
-                [r_shaft, tot_l - 0.8],
+                [r_shaft, tot_l - 0.7],
                 [r_tip,   tot_l],
                 [0,       tot_l]
             ]);
-        // Flat bottom for bed adhesion
-        translate([-1, -head_d, -(r_head - flat_cut) - 5])
+        // Flat bottom plane at Z=0 across entire head + shaft + tip
+        translate([-1, -head_d, -z_axis - 5])
             cube([tot_l + 2, 2 * head_d, 5]);
     }
 }
@@ -390,14 +397,14 @@ module pin_set_cradle() {
 }
 
 module pin_set_crossbar() {
-    // 4 wing pins (2 active + 2 spares) + 4 seam pins (2-4 active for height lock)
+    // 4 wing pins (2 active + 2 spares) + 4 seam pins (flush inside back_t = 4.8 mm)
     for (i = [0:3]) {
         translate([0, i * 11.0, 0])
             lock_pin_flat(pin_wing_d, 7.4, 6.6, 1.0);
     }
     for (i = [0:3]) {
         translate([16.0, i * 11.0, 0])
-            lock_pin_flat(pin_seam_d, 4.4, 7.0, 0.9);
+            lock_pin_flat(pin_seam_d, 3.7, 7.0, 0.9);
     }
 }
 

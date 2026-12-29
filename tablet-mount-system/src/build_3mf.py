@@ -16,7 +16,10 @@ Pure Python stdlib; uses stock Generic PETG @BBL P2S + 0.20mm Standard @BBL P2S,
 import json
 import math
 import os
+import shutil
 import struct
+import subprocess
+import tempfile
 import uuid
 import zipfile
 
@@ -39,51 +42,51 @@ PLATES = [
     (6, "6 - Generic 7 in Android Cradle"),
 ]
 
-# (stl_filename, display_name, plate_id, x_mm, y_mm, rot_z_deg)
+# (stl_filename, display_name, plate_id, x_mm, y_mm, rot_z_deg, brim_mm)
 PARTS = [
     # Plate 1: Universal 4-Piece Edge Clips (2x bottom, 2x side, 1x top base, 1x top latch)
-    ("clip_bottom.stl",          "clip_bottom_1",          1,  68.0,  86.0,  0),
-    ("clip_bottom.stl",          "clip_bottom_2",          1, 114.0,  86.0,  0),
-    ("clip_side.stl",            "clip_side_1",            1, 160.0,  86.0,  0),
-    ("clip_side.stl",            "clip_side_2",            1, 204.0,  86.0,  0),
-    ("clip_top_base.stl",        "clip_top_base",          1,  90.0, 166.0,  0),
-    ("top_latch_univ.stl",       "top_latch_univ",         1, 182.0, 166.0,  0),
+    ("clip_bottom.stl",          "clip_bottom_1",          1,  68.0,  86.0,  0, 0),
+    ("clip_bottom.stl",          "clip_bottom_2",          1, 114.0,  86.0,  0, 0),
+    ("clip_side.stl",            "clip_side_1",            1, 160.0,  86.0,  0, 0),
+    ("clip_side.stl",            "clip_side_2",            1, 204.0,  86.0,  0, 0),
+    ("clip_top_base.stl",        "clip_top_base",          1,  90.0, 166.0,  0, 0),
+    ("top_latch_univ.stl",       "top_latch_univ",         1, 182.0, 166.0,  0, 0),
 
     # Plate 2: Adjustable Linked Crossbar (7"-10", zero fridge drift)
-    ("crossbar_spine.stl",       "crossbar_spine",         2, 100.0, 100.0,  0),
-    ("crossbar_carrier.stl",     "crossbar_carrier",       2, 214.0,  92.0,  0),
-    ("crossbar_wing_l.stl",      "crossbar_wing_l",        2,  74.0, 188.0,  0),
-    ("crossbar_wing_r.stl",      "crossbar_wing_r",        2, 186.0, 188.0,  0),
-    ("top_latch_univ.stl",       "crossbar_latch",         2,  96.0, 224.0,  0),
-    ("crossbar_pins.stl",        "crossbar_pins",          2, 176.0, 224.0, 90),
+    ("crossbar_spine.stl",       "crossbar_spine",         2, 100.0, 100.0,  0, 0),
+    ("crossbar_carrier.stl",     "crossbar_carrier",       2, 214.0,  92.0,  0, 0),
+    ("crossbar_wing_l.stl",      "crossbar_wing_l",        2,  74.0, 188.0,  0, 5),
+    ("crossbar_wing_r.stl",      "crossbar_wing_r",        2, 186.0, 188.0,  0, 5),
+    ("top_latch_univ.stl",       "crossbar_latch",         2,  96.0, 224.0,  0, 0),
+    ("crossbar_pins.stl",        "crossbar_pins",          2, 184.0, 217.0, 90, 4),
 
     # Plate 3: Fire HD 10 Cradle (11th/13th Gen, 247 x 166 mm)
-    ("fire_hd_10_backplate.stl", "fire_hd_10_backplate",   3,  99.0, 128.0, 90),
-    ("fire_hd_10_wing_l.stl",    "fire_hd_10_wing_l",      3, 207.0,  82.0, 90),
-    ("fire_hd_10_wing_r.stl",    "fire_hd_10_wing_r",      3, 234.0,  82.0, 90),
-    ("fire_hd_10_latch.stl",     "fire_hd_10_latch",       3, 214.0, 184.0, 90),
-    ("cradle_pins.stl",          "fire_hd_10_pins",        3, 218.0, 228.0, 90),
+    ("fire_hd_10_backplate.stl", "fire_hd_10_backplate",   3,  98.0, 128.0, 90, 0),
+    ("fire_hd_10_wing_l.stl",    "fire_hd_10_wing_l",      3, 204.5,  82.0, 90, 4),
+    ("fire_hd_10_wing_r.stl",    "fire_hd_10_wing_r",      3, 233.0,  82.0, 90, 4),
+    ("fire_hd_10_latch.stl",     "fire_hd_10_latch",       3, 216.0, 184.0, 90, 0),
+    ("cradle_pins.stl",          "fire_hd_10_pins",        3, 218.0, 222.0, 90, 4),
 
     # Plate 4: Fire HD 8 Cradle (10th/12th Gen, 202 x 137.3 mm)
-    ("fire_hd_8_backplate.stl",  "fire_hd_8_backplate",    4, 100.0, 108.0,  0),
-    ("fire_hd_8_wing_l.stl",     "fire_hd_8_wing_l",       4,  70.0, 212.0,  0),
-    ("fire_hd_8_wing_r.stl",     "fire_hd_8_wing_r",       4, 186.0, 212.0,  0),
-    ("fire_hd_8_latch.stl",      "fire_hd_8_latch",        4, 216.0, 128.0, 90),
-    ("cradle_pins.stl",          "fire_hd_8_pins",         4, 216.0,  62.0,  0),
+    ("fire_hd_8_backplate.stl",  "fire_hd_8_backplate",    4, 100.0, 108.0,  0, 0),
+    ("fire_hd_8_wing_l.stl",     "fire_hd_8_wing_l",       4,  70.0, 212.0,  0, 5),
+    ("fire_hd_8_wing_r.stl",     "fire_hd_8_wing_r",       4, 186.0, 212.0,  0, 5),
+    ("fire_hd_8_latch.stl",      "fire_hd_8_latch",        4, 216.0, 128.0, 90, 0),
+    ("cradle_pins.stl",          "fire_hd_8_pins",         4, 216.0,  62.0,  0, 4),
 
     # Plate 5: Generic 10" Android Cradle (~244 x 162 mm)
-    ("generic_10_backplate.stl", "generic_10_backplate",   5,  99.0, 128.0, 90),
-    ("generic_10_wing_l.stl",    "generic_10_wing_l",      5, 206.0,  82.0, 90),
-    ("generic_10_wing_r.stl",    "generic_10_wing_r",      5, 234.0,  82.0, 90),
-    ("generic_10_latch.stl",     "generic_10_latch",       5, 214.0, 184.0, 90),
-    ("cradle_pins.stl",          "generic_10_pins",        5, 218.0, 228.0, 90),
+    ("generic_10_backplate.stl", "generic_10_backplate",   5,  98.0, 128.0, 90, 0),
+    ("generic_10_wing_l.stl",    "generic_10_wing_l",      5, 204.0,  82.0, 90, 4),
+    ("generic_10_wing_r.stl",    "generic_10_wing_r",      5, 233.0,  82.0, 90, 4),
+    ("generic_10_latch.stl",     "generic_10_latch",       5, 216.0, 184.0, 90, 0),
+    ("cradle_pins.stl",          "generic_10_pins",        5, 218.0, 222.0, 90, 4),
 
     # Plate 6: Generic 7" Android Cradle (~188 x 118 mm)
-    ("generic_7_backplate.stl",  "generic_7_backplate",    6,  98.0, 102.0,  0),
-    ("generic_7_wing_l.stl",     "generic_7_wing_l",       6,  74.0, 202.0,  0),
-    ("generic_7_wing_r.stl",     "generic_7_wing_r",       6, 184.0, 202.0,  0),
-    ("generic_7_latch.stl",      "generic_7_latch",        6, 210.0, 124.0, 90),
-    ("cradle_pins.stl",          "generic_7_pins",         6, 210.0,  62.0,  0),
+    ("generic_7_backplate.stl",  "generic_7_backplate",    6,  98.0, 102.0,  0, 0),
+    ("generic_7_wing_l.stl",     "generic_7_wing_l",       6,  74.0, 202.0,  0, 5),
+    ("generic_7_wing_r.stl",     "generic_7_wing_r",       6, 184.0, 202.0,  0, 5),
+    ("generic_7_latch.stl",      "generic_7_latch",        6, 210.0, 124.0, 90, 0),
+    ("cradle_pins.stl",          "generic_7_pins",         6, 210.0,  62.0,  0, 4),
 ]
 
 
@@ -221,15 +224,16 @@ def main():
     assemble_items = []
     object_files = {}
 
-    for idx, (fname, disp_name, plate_id, px, py, rot_z) in enumerate(PARTS, start=1):
+    for idx, (fname, disp_name, plate_id, px, py, rot_z, brim_mm) in enumerate(PARTS, start=1):
         stl_path = os.path.join(STL_DIR, fname)
         verts, tris, (dx, dy, dz) = load_stl(stl_path, rot_z_deg=rot_z)
 
-        # Verify P2S bed margin [10..246, 12..246]
-        x0, x1 = px - dx / 2, px + dx / 2
-        y0, y1 = py - dy / 2, py + dy / 2
+        # Verify P2S bed margin [10..246, 12..246] including any per-object outer brim
+        x0, x1 = px - dx / 2 - brim_mm, px + dx / 2 + brim_mm
+        y0, y1 = py - dy / 2 - brim_mm, py + dy / 2 + brim_mm
         assert 10.0 <= x0 and x1 <= 246.0 and 12.0 <= y0 and y1 <= 246.0, (
-            f"Plate {plate_id} {disp_name} outside P2S margin: X=[{x0:.1f},{x1:.1f}] Y=[{y0:.1f},{y1:.1f}]"
+            f"Plate {plate_id} {disp_name} outside P2S margin (w/ {brim_mm}mm brim): "
+            f"X=[{x0:.1f},{x1:.1f}] Y=[{y0:.1f},{y1:.1f}]"
         )
 
         mesh_id = 2 * idx - 1
@@ -261,11 +265,18 @@ def main():
             f'  <item objectid="{obj_id}" p:UUID="{item_uuid}" '
             f'transform="1 0 0 0 1 0 0 0 1 {wx:.5f} {wy:.5f} 0" printable="1"/>'
         )
+        brim_meta = (
+            f'    <metadata key="brim_type" value="outer_only"/>\n'
+            f'    <metadata key="brim_width" value="{brim_mm}"/>\n'
+            if brim_mm > 0
+            else ""
+        )
         ms_objects.append(
             f'  <object id="{obj_id}">\n'
             f'    <metadata key="name" value="{disp_name}"/>\n'
             f'    <metadata key="extruder" value="1"/>\n'
             f'    <metadata face_count="{len(tris)}"/>\n'
+            f'{brim_meta}'
             f'    <part id="{mesh_id}" subtype="normal_part" uuid="{part_uuid}">\n'
             f'      <metadata key="name" value="{disp_name}"/>\n'
             f'      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
@@ -353,6 +364,14 @@ def main():
         z.writestr("Metadata/model_settings.config", model_settings)
         z.writestr("Metadata/project_settings.config", project_settings)
         z.writestr("Metadata/cut_information.xml", cut_info)
+
+    # Canonicalize via Bambu Studio CLI so --slice 0 --outputdir passes cleanly
+    bs = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio"
+    if os.path.exists(bs):
+        with tempfile.TemporaryDirectory() as td:
+            canon = os.path.join(td, "canon.3mf")
+            subprocess.run([bs, "--export-3mf", canon, OUT_3MF], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            shutil.move(canon, OUT_3MF)
 
     print(f"Wrote {OUT_3MF} ({os.path.getsize(OUT_3MF) / 1024:.1f} KB)")
 
