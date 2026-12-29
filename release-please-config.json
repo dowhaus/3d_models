@@ -23,6 +23,10 @@
     "tablet-mount-system": {
       "release-type": "simple",
       "package-name": "tablet-mount-system"
+    },
+    "crowpanel-10-rv-wall-case": {
+      "release-type": "simple",
+      "package-name": "crowpanel-10-rv-wall-case"
     }
   }
 }
