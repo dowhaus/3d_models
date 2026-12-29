@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.0.0...tablet-mount-system-v1.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **tablet-mount-system:** eliminate floating overhangs and wing bed lift ([#23](https://github.com/dowhaus/3d_models/issues/23)) ([405991f](https://github.com/dowhaus/3d_models/commit/405991f7e9b94aa5daed967b6b1c39b8ad65c389))
+
 ## 1.0.0 (2026-12-27)
 
 
