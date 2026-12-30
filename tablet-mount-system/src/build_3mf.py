@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Package all 3 tablet mount styles (6 plates) into a Bambu Studio .3mf for P2S.
+"""Package the unified v2 ratcheting tablet mount (5 parts) onto 1 Bambu Lab P2S plate.
 
-Plates (256 x 256 mm Textured PEI, 0.4 mm nozzle, Generic PETG @BBL P2S):
-  Plate 1: Universal 4-Piece Edge-Clip System (6 parts)
-  Plate 2: Adjustable Linked Crossbar Mount (6 parts)
-  Plate 3: Fire HD 10 Cradle — 11th/13th Gen (5 parts)
-  Plate 4: Fire HD 8 Cradle — 10th/12th Gen (5 parts)
-  Plate 5: Generic 10" Android Cradle (5 parts)
-  Plate 6: Generic 7" Android Cradle (5 parts)
+Plate 1 (256 x 256 mm Textured PEI, 0.4 mm nozzle, Generic PETG @BBL P2S):
+  - mount_spine.stl     (flat on Z=0, captive horizontal & vertical dovetail tracks)
+  - top_ratchet_bar.stl (flat on Z=0, 1-piece parallelogram pinch-release ratchet)
+  - wing_left.stl       (upright on Z=0, 5 mm outer brim)
+  - wing_right.stl      (upright on Z=0, 5 mm outer brim)
+  - top_bezel_cap.stl   (upright on flat top bridge, 18 mm camera cutout)
 
 Pure Python stdlib; uses stock Generic PETG @BBL P2S + 0.20mm Standard @BBL P2S,
-3 walls, 20% gyroid infill, zero supports, no brim.
+3 walls, 20% gyroid infill, zero supports, 5 mm outer brim on wings only.
 """
 
 import json
@@ -28,65 +27,17 @@ STL_DIR = os.path.join(ROOT, "stl")
 OUT_3MF = os.path.join(ROOT, "Tablet_Mount_System_PETG.3mf")
 TEMPLATE_3MF = os.path.join(os.path.dirname(ROOT), "rv-kitchen-tech-rack", "RV_Kitchen_Tech_Rack_PETG.3mf")
 
-# Bambu Lab P2S bed is 256 x 256 mm; multi-plate spacing is 307.2 mm (1.2 * 256).
-# For 6 plates, Bambu Studio uses a 3-column x 2-row grid (0..2 across, 0..-1 down).
-PLATE_STEP = 307.2
-PLATE_COLS = 3
-
 PLATES = [
-    (1, "1 - Universal Edge Clips (7-10 in)"),
-    (2, "2 - Adjustable Linked Crossbar (7-10 in)"),
-    (3, "3 - Fire HD 10 Cradle (11th-13th Gen)"),
-    (4, "4 - Fire HD 8 Cradle (10th-12th Gen)"),
-    (5, "5 - Generic 10 in Android Cradle"),
-    (6, "6 - Generic 7 in Android Cradle"),
+    (1, "Universal Ratcheting Tablet Mount (7-10 in)"),
 ]
 
 # (stl_filename, display_name, plate_id, x_mm, y_mm, rot_z_deg, brim_mm)
 PARTS = [
-    # Plate 1: Universal 4-Piece Edge Clips (2x bottom, 2x side, 1x top base, 1x top latch)
-    ("clip_bottom.stl",          "clip_bottom_1",          1,  68.0,  86.0,  0, 0),
-    ("clip_bottom.stl",          "clip_bottom_2",          1, 114.0,  86.0,  0, 0),
-    ("clip_side.stl",            "clip_side_1",            1, 160.0,  86.0,  0, 0),
-    ("clip_side.stl",            "clip_side_2",            1, 204.0,  86.0,  0, 0),
-    ("clip_top_base.stl",        "clip_top_base",          1,  90.0, 166.0,  0, 0),
-    ("top_latch_univ.stl",       "top_latch_univ",         1, 182.0, 166.0,  0, 0),
-
-    # Plate 2: Adjustable Linked Crossbar (7"-10", zero fridge drift)
-    ("crossbar_spine.stl",       "crossbar_spine",         2, 100.0, 100.0,  0, 0),
-    ("crossbar_carrier.stl",     "crossbar_carrier",       2, 214.0,  92.0,  0, 0),
-    ("crossbar_wing_l.stl",      "crossbar_wing_l",        2,  74.0, 188.0,  0, 5),
-    ("crossbar_wing_r.stl",      "crossbar_wing_r",        2, 186.0, 188.0,  0, 5),
-    ("top_latch_univ.stl",       "crossbar_latch",         2,  96.0, 224.0,  0, 0),
-    ("crossbar_pins.stl",        "crossbar_pins",          2, 184.0, 217.0, 90, 4),
-
-    # Plate 3: Fire HD 10 Cradle (11th/13th Gen, 247 x 166 mm)
-    ("fire_hd_10_backplate.stl", "fire_hd_10_backplate",   3,  98.0, 128.0, 90, 0),
-    ("fire_hd_10_wing_l.stl",    "fire_hd_10_wing_l",      3, 204.5,  82.0, 90, 4),
-    ("fire_hd_10_wing_r.stl",    "fire_hd_10_wing_r",      3, 233.0,  82.0, 90, 4),
-    ("fire_hd_10_latch.stl",     "fire_hd_10_latch",       3, 216.0, 184.0, 90, 0),
-    ("cradle_pins.stl",          "fire_hd_10_pins",        3, 218.0, 222.0, 90, 4),
-
-    # Plate 4: Fire HD 8 Cradle (10th/12th Gen, 202 x 137.3 mm)
-    ("fire_hd_8_backplate.stl",  "fire_hd_8_backplate",    4, 100.0, 108.0,  0, 0),
-    ("fire_hd_8_wing_l.stl",     "fire_hd_8_wing_l",       4,  70.0, 212.0,  0, 5),
-    ("fire_hd_8_wing_r.stl",     "fire_hd_8_wing_r",       4, 186.0, 212.0,  0, 5),
-    ("fire_hd_8_latch.stl",      "fire_hd_8_latch",        4, 216.0, 128.0, 90, 0),
-    ("cradle_pins.stl",          "fire_hd_8_pins",         4, 216.0,  62.0,  0, 4),
-
-    # Plate 5: Generic 10" Android Cradle (~244 x 162 mm)
-    ("generic_10_backplate.stl", "generic_10_backplate",   5,  98.0, 128.0, 90, 0),
-    ("generic_10_wing_l.stl",    "generic_10_wing_l",      5, 204.0,  82.0, 90, 4),
-    ("generic_10_wing_r.stl",    "generic_10_wing_r",      5, 233.0,  82.0, 90, 4),
-    ("generic_10_latch.stl",     "generic_10_latch",       5, 216.0, 184.0, 90, 0),
-    ("cradle_pins.stl",          "generic_10_pins",        5, 218.0, 222.0, 90, 4),
-
-    # Plate 6: Generic 7" Android Cradle (~188 x 118 mm)
-    ("generic_7_backplate.stl",  "generic_7_backplate",    6,  98.0, 102.0,  0, 0),
-    ("generic_7_wing_l.stl",     "generic_7_wing_l",       6,  74.0, 202.0,  0, 5),
-    ("generic_7_wing_r.stl",     "generic_7_wing_r",       6, 184.0, 202.0,  0, 5),
-    ("generic_7_latch.stl",      "generic_7_latch",        6, 210.0, 124.0, 90, 0),
-    ("cradle_pins.stl",          "generic_7_pins",         6, 210.0,  62.0,  0, 4),
+    ("mount_spine.stl",     "mount_spine",     1,  96.0,  86.0, 0, 0),
+    ("top_ratchet_bar.stl", "top_ratchet_bar", 1, 214.0,  88.0, 0, 0),
+    ("wing_left.stl",       "wing_left",       1,  68.0, 178.0, 0, 5),
+    ("wing_right.stl",      "wing_right",      1, 186.0, 178.0, 0, 5),
+    ("top_bezel_cap.stl",   "top_bezel_cap",   1, 128.0, 214.0, 0, 0),
 ]
 
 
@@ -193,12 +144,6 @@ def build_project_settings():
     return json.dumps(ps, indent=2).encode("utf-8")
 
 
-def plate_origin(plate_id):
-    col = (plate_id - 1) % PLATE_COLS
-    row = (plate_id - 1) // PLATE_COLS
-    return col * PLATE_STEP, -row * PLATE_STEP
-
-
 def main():
     content_types = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -228,24 +173,21 @@ def main():
         stl_path = os.path.join(STL_DIR, fname)
         verts, tris, (dx, dy, dz) = load_stl(stl_path, rot_z_deg=rot_z)
 
-        # Verify P2S bed margin [10..246, 12..246] including any per-object outer brim
+        # Verify P2S bed margin [10..246, 12..234] (also clears wrapping_exclude_area Y >= 235)
         x0, x1 = px - dx / 2 - brim_mm, px + dx / 2 + brim_mm
         y0, y1 = py - dy / 2 - brim_mm, py + dy / 2 + brim_mm
-        assert 10.0 <= x0 and x1 <= 246.0 and 12.0 <= y0 and y1 <= 246.0, (
+        assert 10.0 <= x0 and x1 <= 246.0 and 12.0 <= y0 and y1 <= 234.0, (
             f"Plate {plate_id} {disp_name} outside P2S margin (w/ {brim_mm}mm brim): "
             f"X=[{x0:.1f},{x1:.1f}] Y=[{y0:.1f},{y1:.1f}]"
         )
 
         mesh_id = 2 * idx - 1
         obj_id = 2 * idx
-        obj_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-obj-{idx}"))
-        comp_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-comp-{idx}"))
-        item_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-item-{idx}"))
-        part_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-part-{idx}"))
+        obj_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-v2-obj-{idx}"))
+        comp_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-v2-comp-{idx}"))
+        item_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-v2-item-{idx}"))
+        part_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tablet-mount-v2-part-{idx}"))
         rel_path = f"/3D/Objects/object_{idx}.model"
-        ox, oy = plate_origin(plate_id)
-        wx = px + ox
-        wy = py + oy
 
         model_rels_lines.append(
             f' <Relationship Target="{rel_path}" Id="rel-{idx}" '
@@ -263,7 +205,7 @@ def main():
         )
         main_build.append(
             f'  <item objectid="{obj_id}" p:UUID="{item_uuid}" '
-            f'transform="1 0 0 0 1 0 0 0 1 {wx:.5f} {wy:.5f} 0" printable="1"/>'
+            f'transform="1 0 0 0 1 0 0 0 1 {px:.5f} {py:.5f} 0" printable="1"/>'
         )
         brim_meta = (
             f'    <metadata key="brim_type" value="outer_only"/>\n'
@@ -300,7 +242,7 @@ def main():
         )
         assemble_items.append(
             f'    <assemble_item object_id="{obj_id}" instance_id="0" '
-            f'transform="1 0 0 0 1 0 0 0 1 {wx:.5f} {wy:.5f} {dz/2:.5f}" offset="0 0 0"/>\n'
+            f'transform="1 0 0 0 1 0 0 0 1 {px:.5f} {py:.5f} {dz/2:.5f}" offset="0 0 0"/>\n'
             f'    <assemble_item object_id="{obj_id}" volume_id="0" '
             f'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>'
         )
@@ -317,11 +259,11 @@ def main():
         'requiredextensions="p">\n'
         ' <metadata name="Application">BambuStudio-02.09.02.65</metadata>\n'
         ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
-        ' <metadata name="Title">Universal Minimal Tablet Mount System</metadata>\n'
+        ' <metadata name="Title">Universal Ratcheting Tablet Mount System</metadata>\n'
         ' <resources>\n'
         + "\n".join(main_resources)
         + '\n </resources>\n'
-        ' <build p:UUID="9a11e500-22b5-4d84-8835-1976022ea369">\n'
+        ' <build p:UUID="9a11e502-22b5-4d84-8835-1976022ea369">\n'
         + "\n".join(main_build)
         + '\n </build>\n'
         '</model>'
