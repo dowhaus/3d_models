@@ -1,68 +1,60 @@
-# Universal Minimal Tablet Mount System
+# Universal Ratcheting Tablet Mount System
 
-Minimal, dual-mount (fridge magnet + wall screw) 3D-printable tablet mounting system designed for **Amazon Fire HD 10 (11th/13th Gen)**, **Fire HD 8 (10th/12th Gen)**, and **generic 7"–10" Android tablets** (`7.5–10.5 mm` bare thickness).
+Minimal, single-plate, dual-mount (fridge magnet + wall screw) 3D-printable tablet mount that adjusts to fit **Amazon Fire HD 10 (9th/11th/13th Gen)**, **Fire HD 8 (10th/12th Gen)**, and **generic 7"–10" Android tablets** (`7.5–10.5 mm` bare thickness) — with **zero loose pegs**, **captive dovetail channels on all axes**, **`2.2 mm` fine ratcheting increments**, and a **front-accessible pinch-to-release thumb paddle** for removing tablets even when screwed flush to a wall.
 
-All three mount architectures are included on separate plates in a single Bambu Studio `.3mf` project, sharing the same `20 × 3 mm` glue-in neodymium magnet pockets, flush `#8 / M4` countersunk wall screw holes, camera-notched quick-release top slide-lock latch, and `100%` support-free `45°` dovetail geometry.
+![Universal Ratcheting Tablet Mount — Front](renders/assembly_front.png)
 
-![All Three Mount Styles — Front](renders/assembly_all.png)
+![Fits 7-inch, Fire HD 8, and Fire HD 10](renders/assembly_sizes.png)
 
-![All Three Mount Styles — Rear Magnet & Screw Layout](renders/assembly_all_back.png)
+![Rear Magnet & Screw Layout](renders/assembly_back.png)
 
 ## Ready-to-Print Bambu Studio Project
 
-- **`Tablet_Mount_System_PETG.3mf`** — 6 plates configured for **Bambu Lab P2S** (`0.20mm Standard @BBL P2S`, `Generic PETG @BBL P2S`, `0.4 mm` nozzle, Textured PEI, 3 walls, 20% gyroid infill, zero supports, per-object `4–5 mm` outer brims on narrow wings and locking pins):
+- **`Tablet_Mount_System_PETG.3mf`** — **1 plate (5 parts)** configured for **Bambu Lab P2S** (`0.20mm Standard @BBL P2S`, `Generic PETG @BBL P2S`, `0.4 mm` nozzle, Textured PEI, 3 walls, 20% gyroid infill, zero supports, `5 mm` outer brim on the two wings only):
+  - **Est. print time:** `3h 11m`
+  - **Filament:** `91 g` PETG
+  - **Clamping range:** `174–266 mm` wide × `106–174 mm` tall in **`2.2 mm` ratchet increments** (`±1.1 mm` fit), `11.0 mm` channel depth for `7.5–10.5 mm` bare tablets.
 
-| Plate | Mount Style | Fits | Magnets (`20×3 mm`) | Screws (`#8 / M4`) | Est. Time | Filament |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **1** | **Universal 4-Piece Edge Clips** | Any 7"–10" (`7.5–10.5 mm` thick), portrait or landscape | 6–8 | 4–5 | 2h 55m | 75 g |
-| **2** | **Adjustable Linked Crossbar** | Any 7"–10" (`172–264 W × 104–172 H mm`), prevents fridge drift | 4 | 2–4 | 3h 15m | 81 g |
-| **3** | **Fire HD 10 Cradle** | Fire HD 10 (11th/13th Gen, `246–247 × 165–166 × 8.6–9.2 mm`) | 4 | 3 | 3h 34m | 106 g |
-| **4** | **Fire HD 8 Cradle** | Fire HD 8 (10th/12th Gen, `202 × 137.3 × 9.6–9.7 mm`) | 4 | 3 | 3h 10m | 91 g |
-| **5** | **Generic 10" Android Cradle** | Generic 10" Android (`~242–245 × 160–163 × 7.5–9.8 mm`) | 4 | 3 | 3h 34m | 106 g |
-| **6** | **Generic 7" Android Cradle** | Generic 7" Android / Fire 7 (`~181–189 × 116–119 × 8.5–10.2 mm`) | 4 | 3 | 2h 55m | 82 g |
+*(Verified via Bambu Studio CLI `--debug 2 --slice 0 --outputdir` with exit code `0` and zero floating-region, overhang, or brim-conflict warnings.)*
 
-*(All 6 plates verified via Bambu Studio CLI `--export-3mf` and `--debug 2 --slice 0` with zero floating-region/overhang warnings and zero off-plate shifts.)*
+## Included Parts (`stl/`)
 
-## Mount Styles
+| File | Role | Orientation & Notes |
+| :--- | :--- | :--- |
+| `mount_spine.stl` | Main H-spine (`156 × 114 × 8.6 mm`) | Prints flat on `Z = 0`. Captive 45° dovetail tracks on both bottom & center-vertical axes, `4× 20×3 mm` magnet pockets, `4× #8/M4` wall screw holes, twin horizontal ratchet pawls, recessed `2.2 mm` vertical rack. |
+| `wing_left.stl` / `wing_right.stl` | Captive bottom L-corner wings (`92 × 17.7 × 28 mm`) | Print upright on `Z = 0` (`5 mm` outer brim). Wrap only `24 mm` up each side edge (clearing all USB-C ports, headphone jacks, speakers, and power/volume buttons). `2.2 mm` upward-facing sawtooth teeth. |
+| `top_ratchet_bar.stl` | Captive vertical ratchet slider (`44.8 × 96 × 12 mm`) | Prints flat on `Z = 0`. Slides inside the Spine's captive vertical dovetail track (cannot fall out). Integrated 1-piece parallelogram flexure (`< 1.9%` PETG strain), rigid upward-load stop, `4×` pawl teeth, and prominent `12 mm` ribbed front-accessible thumb release paddle. |
+| `top_bezel_cap.stl` | Snap/glue-on top bezel hook (`42 × 19.8 × 15.2 mm`) | Prints upright on flat top bridge (`0°` overhang). `18 mm` center front-camera cutout + mortise pocket that sleeves onto `top_ratchet_bar`. |
 
-### Plate 1 — Universal 4-Piece Edge Clips
-![Universal Edge Clips](renders/style1_clips.png)
-- **Most minimal footprint**; works in portrait or landscape on any 7"–10" tablet.
-- Includes `2×` bottom support J-cleats (2 magnets + 1 screw each), `2×` compact side-stop cleats (1 magnet + 1 screw each), `1×` top slide-lock base (2 magnets + 1 screw hidden behind the latch), and `1×` quick-release top latch.
-- Position the clips anywhere along clean edge sections to avoid USB-C ports, volume buttons, power buttons, and speakers.
-
-### Plate 2 — Adjustable Linked Crossbar
-![Adjustable Linked Crossbar](renders/style2_crossbar.png)
-- **Best for fridge doors** where individual magnetic clips could drift if bumped.
-- Single rigid H-spine (`152 × 114 mm`, stays hidden behind even a 7" tablet) with a coplanar height-adjustable vertical carrier (`6 mm` pin steps + `2.5 mm` latch micro-detents) and two sliding bottom-corner L-wings (`8 mm` pin steps, `172–264 mm` width).
-- Bottom corner wings wrap only `24 mm` up the sides, leaving all upper/middle USB ports, headphone jacks, speakers, and power/volume buttons completely exposed.
-
-### Plates 3–6 — Per-Tablet Dedicated Cradles
-![Fire HD 10 Dedicated Cradle](renders/style3_fire_hd_10.png)
-- Exact-fit skeletonized H-frame backplate with slide-in bottom L-corner wings locked by flush rear-entry pins (or a drop of CA glue).
-- Top quick-release slide-lock latch features an **`18 mm` center front-camera cutout** and dual spring-flex detents (`LOCKED` / `OPEN`) so you can slide the latch up `13 mm` with one thumb and lift the tablet straight out.
+![Top Ratchet Bar Mechanism](renders/detail_ratchet_bar.png)
 
 ## Hardware & Assembly
 
-- **Fridge Mounting:** Glue **`20 × 3 mm` N52 neodymium disc magnets** into the chamfered rear pockets (`Ø20.35 × 3.25 mm`) using CA glue or 2-part epoxy. Magnets sit flush with the back face for full holding force; optionally apply a strip of thin painter's tape or matte vinyl over the back face to protect stainless/painted fridge doors and boost shear friction.
-- **Wall Mounting:** Fasten through the `#8 / M4` countersunk holes (`Ø4.6 mm` shank, `Ø9.2 mm` countersink). Screw heads sit recessed `3.8 mm` behind the tablet-back plane (`Z = 8.6 mm`) so they never scratch the tablet. On `clip_top_base` and dedicated cradles, drive the upper-center screw *before* sliding in the top latch.
-- **Pin Assembly (Plates 2–6):** Insert printed locking pins from the **rear (`Z = 0`)** so the pin heads seat flush in their rear counterbores; once mounted against the fridge or wall, pins are trapped from both sides and cannot back out.
+1. **Attach Top Cap:** Press `top_bezel_cap` firmly onto the upper tang of `top_ratchet_bar` (add a drop of CA glue for a permanent bond). Ensure the right-side release paddle sits cleanly beside the right edge of the cap with a `~2 mm` squeeze gap (which also acts as a built-in over-flex stop).
+2. **Slide into Captive Tracks:**
+   - Slide `wing_left` and `wing_right` into the left & right ends of the Spine's bottom captive dovetail track (*click-click-click* inward).
+   - Squeeze the thumb release paddle on `top_ratchet_bar` inward and slide the bar straight down into the Spine's center vertical captive dovetail track.
+3. **Fridge Mounting:** Glue **`4× 20 × 3 mm` N52 neodymium disc magnets** into the chamfered rear pockets (`Ø20.35 × 3.25 mm`) with CA glue or epoxy. Optionally cover the back with thin painter's tape or matte vinyl to protect fridge paint and increase shear grip.
+4. **Wall Mounting:** Fasten through the **`4× #8 / M4` countersunk holes** (`Ø4.6 mm` shank, `Ø9.2 mm` countersink). Screw heads sit recessed `3.8 mm` behind the tablet-back plane (`Z = 8.6 mm`) so they never scratch the tablet.
+
+## Daily Use & Wall Disassembly
+
+- **Locking a tablet in:** Set the tablet into the bottom wings and push down on the top bezel cap (*click-click-click* every `2.2 mm`) until snug.
+- **Removing a tablet (even while screwed to a wall):** Pinch the ribbed **right-side thumb paddle** inward toward the top bezel cap (`~1.8 mm`) and slide the top arm up `15 mm`, then lift the tablet straight out.
+- **Resizing or removing the bottom wings (while mounted on a wall):** With the tablet lifted out, push up on the two front-accessible **horizontal pawl lift tabs** on the Spine (`X = ±41 mm`) and slide either wing out or click it inward to match a new tablet width.
 
 ## Print Settings (Bambu Lab P2S)
 
-- **Material:** **Generic PETG** (recommended for spring-detent durability and fridge/kitchen heat) or **Generic PLA**
+- **Material:** **Generic PETG** *(strongly recommended for elastic ratchet flexure durability)*
 - **Profile:** `0.20mm Standard @BBL P2S`, `0.4 mm` nozzle, Textured PEI plate
 - **Strength:** 3 walls, 20% gyroid infill, 4 bottom / 5 top shell layers
-- **Supports / Brim:** **Zero supports** — all parts sit flush at `Z = 0` with `≤ 45°` overhangs. Per-object `4–5 mm` outer brims are pre-configured on the long dovetail wings and locking pins to prevent PETG edge lift.
+- **Supports / Brim:** **Zero supports**; `5 mm` outer brim pre-configured on `wing_left` and `wing_right` only
 
-## Customizing & Re-Exporting
-
-All dimensions (`mag_d`, `mag_h`, `slot_d_univ`, and per-tablet `t_*_w / h / d` presets) are exposed at the top of [`tablet_mount_system.scad`](./tablet_mount_system.scad).
+## Re-Exporting from OpenSCAD
 
 ```bash
-# Example: re-export a custom Fire HD 10 backplate
-openscad --export-format binstl -D 'part="fire_hd_10_backplate"' -o stl/fire_hd_10_backplate.stl tablet_mount_system.scad
-
-# Rebuild the 6-plate Bambu Studio .3mf
+for p in mount_spine wing_left wing_right top_ratchet_bar top_bezel_cap; do
+  openscad --export-format binstl -D "part=\"$p\"" -o "stl/$p.stl" tablet_mount_system.scad
+done
 python3 src/build_3mf.py
 ```
