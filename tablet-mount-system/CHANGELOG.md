@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.0.1...tablet-mount-system-v1.1.0) (2026-12-30)
+
+
+### Features
+
+* **tablet-mount-system:** redesign as single-plate captive ratcheting mount ([#27](https://github.com/dowhaus/3d_models/issues/27)) ([ffeec12](https://github.com/dowhaus/3d_models/commit/ffeec1288d7985c864ec603d97b04dde79f8fd12))
+
 ## [1.0.1](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.0.0...tablet-mount-system-v1.0.1) (2026-12-29)
 
 
