@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.1.0...tablet-mount-system-v1.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **tablet-mount-system:** narrow spine for 7-inch fit, free wing pawls, and add 2 magnets ([#33](https://github.com/dowhaus/3d_models/issues/33)) ([dbc0d8a](https://github.com/dowhaus/3d_models/commit/dbc0d8a6731983edacbdecd70f5727204f0d80e4))
+
 ## [1.1.0](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.0.1...tablet-mount-system-v1.1.0) (2026-12-30)
 
 
