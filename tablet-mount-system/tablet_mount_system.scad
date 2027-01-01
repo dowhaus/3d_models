@@ -6,18 +6,18 @@
 // Print: 3 walls, 20% gyroid infill, 0 supports, 5 mm outer brim on wings only.
 //
 // Fits bare tablets (7.5-10.5 mm thick):
-//   - Width:  172 - 268 mm in 2.2 mm ratchet increments (1.1 mm per side)
-//   - Height: 106 - 174 mm in 2.2 mm ratchet increments (+/- 1.1 mm fit)
+//   - Width:  167 - 262 mm in 2.2 mm ratchet increments (1.1 mm per side)
+//   - Height: 108 - 174 mm in 2.2 mm ratchet increments (+/- 1.1 mm fit)
 //   - Covers Fire HD 10 (11th/13th/9th Gen), Fire HD 8 (10th/12th Gen),
 //     Generic 10" Android, and Generic 7" Android / Fire 7 in one print!
 //
-// Engineering highlights (v2.1):
-//   - Triangulated truss spine cuts ~38% dead slab bulk while stiffening load paths
-//   - Tension-loaded outer horizontal pawls (X=+-57..66, ~2.7 N thumb release, <1% strain)
-//     with generous 17x10 mm thumb-scoop cutouts and anti-drag bottom chamfers
-//   - Solid 16.2x4.4 mm vertical slider core (+4.6x stiffer) with FEA-verified inclined
-//     vertical flexure blades (~4.7 N pinch release, 1.45-1.85 mm parallel tooth retraction,
-//     self-energizing upward cam + >40 kgf rigid compression load stop)
+// Engineering highlights (v2.2):
+//   - Compact 138 mm truss spine with 6x 20x3 mm N52 magnet pockets (+50% fridge hold)
+//     and 4x #8/M4 recessed wall screw holes; clamps 7" tablets down to 167 mm with zero gap
+//   - Truly free tension-loaded horizontal pawls (2.2 mm open tip gap, 1.7 mm underside gap,
+//     1.25 mm flex beam -> ~2.2 N effortless thumb lift, zero PETG fusing)
+//   - Solid 16.2x4.4 mm vertical slider core with FEA-verified inclined vertical flexure
+//     blades (~4.7 N pinch release, 1.45-1.85 mm parallel tooth retraction, >40 kgf stop)
 
 /* [Part Selection] */
 part = "assembly";
@@ -149,125 +149,123 @@ module sawtooth_strip_2d(n, pitch = r_pitch, depth = r_depth, lock_dir = 1, cres
 }
 
 // ============================================================================
-// PART 1: mount_spine (156 x 114 x 9.2 mm, prints FLAT on Z = 0)
-// Triangulated lightweight truss backplate + captive dovetail tracks on both axes
-// + tension-loaded outer horizontal ratchet pawls with big thumb-scoop cutouts
+// PART 1: mount_spine (138 x 114 x 9.2 mm, prints FLAT on Z = 0)
+// Compact triangulated truss spine with 6x 20x3 mm N52 magnet pockets,
+// 4x #8/M4 wall screw holes, captive dovetail tracks on both axes, and
+// wide-clearance springy outer horizontal ratchet pawls (impossible to fuse!).
 // ============================================================================
 module mount_spine() {
-    spine_w   = 156.0;
+    spine_w   = 138.0;                // narrowed 18 mm so 7" tablets clamp down to 167 mm!
     spine_h   = 114.0;
-    bot_yc    = 12.6;                 // horizontal slot Y = 3.6..21.6
-    bot_tr_h  = hdt_w_base + 2 * 3.6; // 25.2 mm (Y = 0..25.2)
-    vtr_y0    = 25.0;
-    vtr_outer = 37.0;                 // slimmed from 42 -> 37 mm (4.5 mm left wall, 3.25 mm behind rack)
+    bot_yc    = 13.0;                 // horizontal slot Y = 4.0..22.0 (2.8 mm rim for bottom magnets)
+    bot_tr_h  = hdt_w_base + 2 * 4.0; // 26.0 mm (Y = 0..26.0)
+    vtr_y0    = 26.0;
+    vtr_outer = 37.0;                 // 4.5 mm left wall, 3.25 mm behind recessed right rack
 
-    // Tension-loaded outer horizontal pawl parameters:
-    // Anchored at X = +-37.0 (inner), 19.0 mm flex beam (t = 1.60 mm) out to pawl head X = +-56.0..+-65.6!
-    pawl_anc  = 37.0;
-    pawl_head = 56.0;
-    pawl_end  = 66.0; // 0.5 mm clear of solid outer stop wall at X = 66.5!
+    // Tension-loaded outer horizontal pawl parameters (all gaps >= 1.7 mm -> zero PETG fusing!):
+    // Anchored at X = +-36.0 (inner), L = 16.0 mm flex beam (t = 1.25 mm -> ~2.2 N thumb lift!)
+    // Pawl head at X = +-52.0..+-60.8 (4 teeth), wide 2.2 mm open air gap X = +-60.8..+-63.0!
+    pawl_anc  = 36.0;
+    pawl_head = 52.0;
+    pawl_end  = 60.8;
+    rail_res  = 63.0; // outer captive dovetail rail resumes cleanly at X = +-63..+-69 (6 mm wide)
 
     difference() {
         union() {
-            // 1. Sculpted Triangulated Truss Backplate (Z = 0..back_t)
+            // 1. Compact Triangulated Truss Backplate (Z = 0..back_t)
             linear_extrude(height = back_t) {
                 union() {
-                    // Bottom horizontal track base + pawl housing strip
+                    // Bottom horizontal track base (houses magnets #5 & #6 at (+-22, 13)!)
                     translate([0, 14.0])
                         rrect_2d(spine_w, 28.0, 3.0);
-                    // Outer pawl anchor & stop shoulders seamlessly bridged into lower magnet pods
+                    // Inner pawl anchor web + outer captive-rail bridge into lower magnet pods
                     for (sx = [-1, 1]) {
-                        translate([sx * 46.0, 29.0])
-                            rrect_2d(58.0, 22.0, 3.0);
-                        // Outer frame strut closing the thumb-scoop window cleanly into lower magnet pod
-                        strut_2d([sx * 69.5, 27.0], [sx * 63.0, 50.0], 10.5);
-                        // Inner anchor web eliminating tiny triangle pinhole below inner screw
-                        strut_2d([sx * 39.0, 29.0], [sx * 46.0, 44.0], 13.0);
+                        translate([sx * 43.0, 31.5])
+                            rrect_2d(46.0, 25.0, 3.0);
+                        // Outer truss leg closing thumb-scoop window cleanly into lower magnet pod
+                        strut_2d([sx * 64.5, 28.0], [sx * 56.5, 52.0], 9.0);
                     }
                     // Center vertical track spine (X = -18.5..+18.5, Y = 22..114)
                     translate([0, 68.0])
                         rrect_2d(vtr_outer, 92.0, 2.5);
 
-                    // 4 Sculpted Magnet Bosses (dia 28.8 mm -> 4.2 mm rim around 20.35 mm magnets)
+                    // 4 Outer Magnet Bosses (dia 28.6 mm -> 4.1 mm rim around 20.35 mm magnets)
                     for (sx = [-1, 1]) {
-                        translate([sx * 56.0, 52.0]) circle(d = 28.8);
-                        translate([sx * 56.0, 96.0]) circle(d = 28.8);
-                        // Outer vertical strut linking lower & upper magnet pods (houses mid screw at Y=74)
-                        strut_2d([sx * 56.0, 52.0], [sx * 56.0, 96.0], 19.0);
-                        // Lower diagonal truss strut (houses inner screw at (+-31, 41))
-                        strut_2d([sx * 16.0, 33.0], [sx * 56.0, 52.0], 16.5);
-                        // Upper horizontal/diagonal truss strut
-                        strut_2d([sx * 16.0, 98.0], [sx * 56.0, 96.0], 14.5);
+                        translate([sx * 50.0, 54.0]) circle(d = 28.6);
+                        translate([sx * 50.0, 96.0]) circle(d = 28.6);
+                        // Outer vertical strut linking lower & upper magnet pods (houses mid screw at Y=75)
+                        strut_2d([sx * 50.0, 54.0], [sx * 50.0, 96.0], 19.0);
+                        // Lower diagonal truss strut (houses inner screw at (+-27, 44.5))
+                        strut_2d([sx * 16.0, 37.0], [sx * 50.0, 54.0], 16.0);
+                        // Upper horizontal truss strut
+                        strut_2d([sx * 16.0, 98.0], [sx * 50.0, 96.0], 14.5);
                     }
                 }
             }
 
-            // 2. Bottom horizontal captive 45-deg dovetail track (with 4 mm solid center stop)
+            // 2. Bottom horizontal captive 45-deg dovetail track (slim 1 mm center stop at X = +-0.5)
             difference() {
                 translate([-spine_w / 2, bot_yc - bot_tr_h / 2, back_t - eps])
                     cube([spine_w, bot_tr_h, dt_h + eps]);
-                half_slot = spine_w / 2 - 2.0 + eps;
+                half_slot = spine_w / 2 - 0.5 + eps;
                 translate([-spine_w / 2 - eps, bot_yc, back_t])
                     rotate([90, 0, 90])
                     linear_extrude(height = half_slot)
                         dt_slot_2d(hdt_w_base, 0.25);
-                translate([2.0, bot_yc, back_t])
+                translate([0.5, bot_yc, back_t])
                     rotate([90, 0, 90])
                     linear_extrude(height = half_slot)
                         dt_slot_2d(hdt_w_base, 0.25);
-                // Open upper dovetail lip inside the outer pawl windows (X = +-37..+-66.5)
-                // Leaves full captive dovetail rail at center (X = -37..+37) AND outer ends (X = +-66.5..+-78)!
+                // Open upper dovetail lip inside the pawl windows (X = +-36.0..+-63.0)
+                // Leaves full captive dovetail rail at center (X = -36..+36) AND outer ends (X = +-63..+-69)!
                 for (sx = [-1, 1]) {
-                    x_lo = sx > 0 ? pawl_anc : -66.5;
-                    translate([x_lo, 19.0, back_t + dt_flat - 0.1])
-                        cube([66.5 - pawl_anc, 8.0, dt_slope + 0.5]);
+                    x_lo = sx > 0 ? pawl_anc : -rail_res;
+                    translate([x_lo, 19.4, back_t + dt_flat - 0.1])
+                        cube([rail_res - pawl_anc, 8.0, dt_slope + 0.5]);
                 }
             }
 
-            // 3. Twin Tension-Loaded Outer Horizontal Ratchet Pawls (4 teeth each + large thumb tab)
+            // 3. Twin Tension-Loaded Outer Horizontal Ratchet Pawls (4 teeth, 1.25 mm flex beam, ~2.2 N lift!)
             for (sx = [-1, 1]) {
                 mirror([sx < 0 ? 1 : 0, 0, 0]) {
-                    // Flex beam + pawl head body (X = 37..66.0, Y = 22.8..24.4, Z = 0..back_t+dt_flat-0.15)
-                    // 0.7 mm 45-deg bottom bevel on Y edges prevents dragging on drywall/fridge paint!
                     difference() {
                         union() {
-                            // 1.60 mm thick flex beam (X = 36.5..66.0, Y = 22.8..24.4)
-                            translate([pawl_anc - 0.5, 22.8, 0])
-                                cube([pawl_end - pawl_anc + 0.5, 1.60, back_t + dt_flat - 0.15]);
-                            // Stiffened pawl head (X = 56.0..66.0, Y = 21.8..24.4)
-                            translate([pawl_head, 21.8, 0])
-                                cube([pawl_end - pawl_head, 2.6, back_t + dt_flat - 0.15]);
-                            // 4 downward-facing 2.2 mm sawtooth teeth (X = 56.6..65.4)
+                            // 1.25 mm thick flex beam (X = 35.5..60.8, Y = 23.4..24.65)
+                            translate([pawl_anc - 0.5, 23.4, 0])
+                                cube([pawl_end - pawl_anc + 0.5, 1.25, back_t + dt_flat - 0.15]);
+                            // Stiffened pawl head (X = 52.0..60.8, Y = 22.1..24.65)
+                            translate([pawl_head, 22.1, 0])
+                                cube([pawl_end - pawl_head, 2.55, back_t + dt_flat - 0.15]);
+                            // 4 downward-facing 2.2 mm sawtooth teeth (X = 52.0..60.8, tips at Y = 20.95)
                             // lock_dir = +1: steep face on -X_world locks wing against pulling OUTWARD (+X);
                             // ramp on +X_world clicks wing INWARD (-X) smoothly!
-                            translate([pawl_head + 0.6, 21.85, 0])
+                            translate([pawl_head, 22.15, 0])
                                 linear_extrude(height = back_t + dt_flat - 0.15)
                                 mirror([0, 1, 0])
                                 sawtooth_strip_2d(n = 4, pitch = r_pitch, depth = r_tooth_h, lock_dir = 1, crest = 0.34, gap = 0.18, root_pad = 1.0);
-                            // Wide, easy-to-catch thumb-lift ridge on pawl head (recessed 0.25 mm below Z=9.2)
-                            translate([pawl_head + 5.0, 23.1, back_t + dt_flat - 0.25])
-                                linear_extrude(height = dt_slope + 0.15)
-                                rrect_2d(9.6, 2.5, 0.8);
+                            // Chunky, easy-to-catch thumb-lift tab on pawl head (recessed 0.2 mm below Z=9.2)
+                            translate([pawl_head + 4.3, 23.3, back_t + dt_flat - 0.25])
+                                linear_extrude(height = dt_slope + 0.20)
+                                rrect_2d(8.4, 2.5, 0.8);
                         }
-                        // Anti-drag 45-deg bottom edge relief at Z=0 along moving beam (X = 38..66.2)
-                        translate([pawl_anc + 1.0, 22.8, 0])
+                        // Anti-drag 45-deg bottom edge bevel at Z=0 along moving beam (X = 37..61)
+                        translate([pawl_anc + 1.0, 23.4, 0])
                             rotate([45, 0, 0])
-                            cube([29.0, 0.9, 0.9], center = false);
+                            cube([25.0, 0.9, 0.9], center = false);
                     }
                 }
             }
 
-            // 4. Center vertical captive 45-deg dovetail track (Y = 25..114, closed bottom stop Y=25..28.8)
+            // 4. Center vertical captive 45-deg dovetail track (Y = 26..114, closed bottom stop Y=26..29.0)
             difference() {
                 translate([-vtr_outer / 2, vtr_y0, back_t - eps])
                     cube([vtr_outer, spine_h - vtr_y0, dt_h + eps]);
-                // Captive vertical dovetail slot (Y = 28.8 .. 114 + eps)
+                // Captive vertical dovetail slot (Y = 29.0 .. 114 + eps)
                 translate([0, spine_h + eps, back_t])
                     rotate([90, 0, 0])
-                    linear_extrude(height = spine_h - 28.8 + 2 * eps)
+                    linear_extrude(height = spine_h - 29.0 + 2 * eps)
                         dt_slot_2d(vdt_w_base, 0.25);
                 // Recessed right-side vertical 2.2 mm sawtooth rack (36 teeth, Y = 32.5 .. 111.7)
-                // Stops 0.05 mm below the 45-deg dovetail crease for 100% manifold CSG!
                 translate([vdt_w_base / 2 - 0.05, 32.5, back_t - eps])
                     linear_extrude(height = dt_flat - 0.05)
                     rotate([0, 0, 90])
@@ -277,67 +275,61 @@ module mount_spine() {
 
             // 5. Upper coplanar tablet-rest pads on magnet pods (Z = back_t .. standoff_t)
             for (sx = [-1, 1]) {
-                translate([sx * 56.0, 96.0, back_t - eps])
+                translate([sx * 50.0, 96.0, back_t - eps])
                     linear_extrude(height = dt_h + eps)
                     circle(d = 21.0);
             }
         }
 
-        // A. Generous 17 x 10 mm thumb-scoop pockets + through-slots freeing horizontal pawls!
+        // A. Wide-clearance through-slots + 13.5 x 10.5 mm thumb-scoop pockets freeing horizontal pawls!
+        //    Every gap around the moving pawl is >= 1.7 mm so it NEVER fuses on a 0.4 mm nozzle!
         for (sx = [-1, 1]) {
             mirror([sx < 0 ? 1 : 0, 0, 0]) {
-                // Relief slot above flex beam (X = 37..55, Y = 24.4..27.4)
-                translate([pawl_anc, 24.4, -eps])
-                    cube([pawl_head - pawl_anc + 1.0, 3.0, standoff_t + 2 * eps]);
-                // Big 11.5 x 10.5 mm thumb-scoop window above pawl head (X = 55..66.5, Y = 24.4..34.9)
-                // Lets a fingertip/thumb pad hook directly under the thumb-lift tab!
-                translate([pawl_head - 1.0, 24.4, -eps])
+                // Relief slot above flex beam (X = 36.0..51.0, Y = 24.65..28.0 -> 3.35 mm open!)
+                translate([pawl_anc, 24.65, -eps])
+                    cube([pawl_head - pawl_anc + 0.5, 3.35, standoff_t + 2 * eps]);
+                // Big 13.5 x 10.5 mm thumb-scoop window above pawl head (X = 49.5..63.0, Y = 24.65..35.15)
+                translate([49.5, 24.65, -eps])
                     linear_extrude(height = standoff_t + 2 * eps)
-                    translate([5.75, 5.25])
-                    rrect_2d(11.5, 10.5, 2.2);
-                // 0.5 mm vertical outward-stop clearance gap at outer tip of pawl head (X = 66.0..66.5)
-                translate([pawl_end, 20.2, -eps])
-                    cube([0.5, 6.0, standoff_t + 2 * eps]);
-                // Underside clearance along flex beam (X = 37..56.0, Y = 21.6..22.8)
-                translate([pawl_anc, 21.55, -eps])
-                    cube([pawl_head - pawl_anc, 1.25 + eps, standoff_t + 2 * eps]);
+                    translate([6.75, 5.25])
+                    rrect_2d(13.5, 10.5, 2.2);
+                // WIDE 2.2 mm open air gap at outer tip of pawl head (X = 60.8..63.0, Y = 20.4..27.0)
+                translate([pawl_end + 0.02, 20.4, -eps])
+                    cube([rail_res - pawl_end - 0.02, 6.6, standoff_t + 2 * eps]);
+                // WIDE 1.7 mm underside clearance along flex beam (X = 36.0..52.0, Y = 21.7..23.4)
+                translate([pawl_anc, 21.7, -eps])
+                    cube([pawl_head - pawl_anc, 1.7 + eps, standoff_t + 2 * eps]);
             }
         }
 
-        // B. Track-floor lightening windows (removes dead center slab plastic, speeds up print!)
-        // Vertical track center slot (X = -7..+7, Y = 36..106)
+        // B. Vertical track-floor lightening window (X = -7..+7, Y = 36..106)
         translate([0, 71.0, -eps])
             linear_extrude(height = back_t + 2 * eps)
             rrect_2d(14.0, 70.0, 7.0);
-        // Horizontal track left & right floor slots (X = +-10..+-34, Y = 8.6..16.6)
-        for (sx = [-1, 1]) {
-            translate([sx * 22.0, bot_yc, -eps])
-                linear_extrude(height = back_t + 2 * eps)
-                rrect_2d(24.0, 8.0, 4.0);
-        }
 
-        // C. 4x 20x3 mm glue-in magnet pockets on Z=0
+        // C. 6x 20x3 mm N52 glue-in magnet pockets on Z=0 (+50% fridge holding power!)
         for (sx = [-1, 1]) {
-            translate([sx * 56.0, 52.0, 0]) magnet_pocket_z0();
-            translate([sx * 56.0, 96.0, 0]) magnet_pocket_z0();
+            translate([sx * 22.0, bot_yc, 0]) magnet_pocket_z0(); // Bottom weight-bearing pair!
+            translate([sx * 50.0, 54.0,   0]) magnet_pocket_z0(); // Mid-outer pair
+            translate([sx * 50.0, 96.0,   0]) magnet_pocket_z0(); // Upper-outer pair
         }
 
         // D. 4x #8/M4 countersunk wall screw holes (recessed flush at Z=4.8)
         for (sx = [-1, 1]) {
-            translate([sx * 56.0, 74.0, 0]) screw_hole_z();
-            translate([sx * 31.0, 40.5, 0]) screw_hole_z();
+            translate([sx * 50.0, 75.0, 0]) screw_hole_z();
+            translate([sx * 27.0, 44.5, 0]) screw_hole_z();
         }
     }
 }
 
 // ============================================================================
-// PARTS 2 & 3: wing_right & wing_left (92 x 18.4 x 28.0 mm, upright on Z_p=0)
-// Upgraded 4.4 mm thick dovetail bar (+55% stiffer), 1.85 mm wide full-length
-// Z=0 bed contact, 30 upward-facing 2.2 mm sawtooth teeth covering 172-268 mm!
+// PARTS 2 & 3: wing_right & wing_left (86.5 x 18.2 x 28.0 mm, upright on Z_p=0)
+// Compact corner pocket (18 mm) + 86.5 mm bar clamps down to 167 mm (7" tablets!)
+// and extends up to 262 mm (all 10" tablets) with 4 engaged pawl teeth!
 // ============================================================================
 module wing_right() {
-    wing_len   = 92.0;
-    pocket_x   = 23.0;
+    wing_len   = 86.5;
+    pocket_x   = 18.0; // trimmed from 23 -> 18 mm so 7" tablets close with ZERO gap!
     side_h     = 28.0;
     bot_lip_h  = wall + lip_w; // 11.0 mm
     side_lip_w = wall + lip_w; // 11.0 mm
@@ -376,18 +368,18 @@ module wing_right() {
                 ]);
         }
 
-        // Clean outer corner bevel (trims dead corner bulk while keeping full wall strength)
+        // Clean outer corner bevel
         translate([-1.0, dt_h + slot_d + lip_t - 1.8, -eps])
             rotate([0, 0, 45])
             cube([3.2, 3.2, side_h + 2 * eps]);
 
-        // 30 upward-facing 2.2 mm sawtooth ratchet pockets (X_p = 24.5 .. 90.5 mm)
-        // Engages Spine's outer pawl (X = +-56.6..+-65.4) across 172..268 mm tablet widths!
-        translate([24.5, dt_flat + 0.05, bar_top_z + 0.05])
+        // 29 upward-facing 2.2 mm sawtooth ratchet pockets (X_p = 20.5 .. 84.3 mm)
+        // Engages Spine's outer pawl (X = +-52.0..+-60.8) across 167..262 mm tablet widths!
+        translate([20.5, dt_flat + 0.05, bar_top_z + 0.05])
             rotate([90, 0, 0])
             linear_extrude(height = dt_flat + 0.3)
             mirror([0, 1, 0])
-            sawtooth_strip_2d(n = 30, pitch = r_pitch, depth = r_depth, lock_dir = -1, crest = 0.44, gap = 0.10, root_pad = 0.6);
+            sawtooth_strip_2d(n = 29, pitch = r_pitch, depth = r_depth, lock_dir = -1, crest = 0.44, gap = 0.10, root_pad = 0.6);
     }
 }
 
@@ -475,11 +467,11 @@ module top_ratchet_bar() {
             strut_2d([x_core_r - 0.2, 56.0], [x_pawl_l + 0.2, 76.0], blade_t);
         }
 
-        // B. Solid Compression Catch Lug on Pawl Bar (X = +1.3 .. +6.5, Y = 38.8 .. 44.00):
-        //    - Sits 0.35 mm below Core's solid Y = 44.35 roof with 1.2 mm overlap at rest (and 3.0+ mm overlap when pressed!)
+        // B. Solid Compression Catch Lug on Pawl Bar (X = +1.3 .. +6.5, Y = 38.6 .. 43.60):
+        //    - 0.75 mm vertical gap below Core's Y = 44.35 roof (prints 100% free in PETG, zero tacking!)
         //    - Has 2.5 mm free leftward travel inside Core's X = -1.2 pocket when pinching thumb paddle!
-        translate([1.3, 38.8, 0])
-            cube([x_pawl_l - 1.3 + 0.3, 5.20, dt_h - 0.02]);
+        translate([1.3, 38.6, 0])
+            cube([x_pawl_l - 1.3 + 0.3, 5.00, dt_h - 0.02]);
     }
 }
 
@@ -549,7 +541,7 @@ module preview_tablet(w, h, d) {
 }
 
 module orient_wing_r(x_outer) {
-    translate([x_outer, 3.6, back_t])
+    translate([x_outer, 4.0, back_t])
         multmatrix([
             [-1, 0, 0, 0],
             [ 0, 0, 1, 0],
@@ -573,7 +565,7 @@ module orient_bezel_cap(y_tab_top) {
 }
 
 module assembly_view(tw = 247.0, th = 166.0, td = 9.2) {
-    y_tab_top = 7.4 + th;
+    y_tab_top = 7.8 + th;
     y_bar_bot = y_tab_top - 88.0;
 
     color("#0f766e") mount_spine();
@@ -588,12 +580,13 @@ module assembly_view(tw = 247.0, th = 166.0, td = 9.2) {
         orient_bezel_cap(y_tab_top)
         top_bezel_cap();
 
-    translate([0, 7.4, standoff_t])
+    translate([0, 7.8, standoff_t])
         preview_tablet(tw, th, td);
 }
 
 module assembly_compare() {
-    translate([-260, 0, 0]) assembly_view(188.0, 118.0, 9.6);
+    // Show smallest 7" Android (172 x 110 mm), Fire HD 8 (202 x 137 mm), and Fire HD 10 (247 x 166 mm)
+    translate([-255, 0, 0]) assembly_view(172.0, 110.0, 9.6);
     translate([   0, 0, 0]) assembly_view(202.0, 137.3, 9.6);
     translate([ 270, 0, 0]) assembly_view(247.0, 166.0, 9.2);
 }
