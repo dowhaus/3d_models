@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Package the unified v2 ratcheting tablet mount (5 parts) onto 1 Bambu Lab P2S plate.
+"""Package the unified v3 ratcheting tablet mount (5 parts) onto 1 Bambu Lab P2S plate.
 
 Plate 1 (256 x 256 mm Textured PEI, 0.4 mm nozzle, Generic PETG @BBL P2S):
-  - mount_spine.stl     (flat on Z=0, captive horizontal & vertical dovetail tracks)
-  - top_ratchet_bar.stl (flat on Z=0, 1-piece parallelogram pinch-release ratchet)
+  - mount_spine.stl     (flat on Z=0, captive dovetail tracks, 6x magnets, detached horizontal pawls)
+  - top_ratchet_bar.stl (flat on Z=0, 3 mm pitch pinch-release ratchet + snap-lock tang window)
   - wing_left.stl       (upright on Z=0, 5 mm outer brim)
   - wing_right.stl      (upright on Z=0, 5 mm outer brim)
-  - top_bezel_cap.stl   (upright on flat top bridge, 18 mm camera cutout)
+  - top_bezel_cap.stl   (upright on flat top bridge, tool-free snap-fit latch & 18 mm camera cutout)
 
 Pure Python stdlib; uses stock Generic PETG @BBL P2S + 0.20mm Standard @BBL P2S,
 3 walls, 20% gyroid infill, zero supports, 5 mm outer brim on wings only.
