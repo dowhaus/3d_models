@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.1.1...tablet-mount-system-v1.2.0) (2027-01-02)
+
+
+### Features
+
+* **tablet-mount-system:** positive 3 mm ratchets, detached wing pawls, and snap-fit top cap ([#35](https://github.com/dowhaus/3d_models/issues/35)) ([444b6cc](https://github.com/dowhaus/3d_models/commit/444b6cc0a52ccbbb44427f4c49ab8763716bf00c))
+
 ## [1.1.1](https://github.com/dowhaus/3d_models/compare/tablet-mount-system-v1.1.0...tablet-mount-system-v1.1.1) (2027-01-01)
 
 
